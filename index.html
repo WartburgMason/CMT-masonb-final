@@ -236,7 +236,22 @@
                     <input type="date" id="maintenanceDate">
                     <small class="error-message" id="dateError"></small>
                 </div>
-
+                <div class="form-group">
+                    <label for="maintenanceCategory">Category</label>
+<select id="maintenanceCategory" required>
+    <option value="">Select a category</option>
+    <option value="Oil Change">Oil Change</option>
+    <option value="Tires">Tires</option>
+    <option value="Brakes">Brakes</option>
+    <option value="Engine">Engine</option>
+    <option value="Transmission">Transmission</option>
+    <option value="Battery">Battery</option>
+    <option value="Inspection">Inspection</option>
+    <option value="Other">Other</option>
+</select>
+<span id="maintenanceCategoryError" class="error"></span>
+                    <span id="maintenanceCategoryError" class="error"></span>
+                </div>
                 <div class="form-group">
                     <label for="maintenanceMileage">Mileage</label>
                     <input
@@ -293,6 +308,7 @@
                     <tr>
                         <th>Vehicle</th>
                         <th>Maintenance</th>
+                        <th>Category</th>
                         <th>Date</th>
                         <th>Mileage</th>
                         <th>Cost</th>

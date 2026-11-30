@@ -455,6 +455,7 @@ function handleMaintenanceFormSubmit(event) {
     clearMaintenanceErrors();
 
     const vehicleID = getElement("maintenanceVehicle")?.value || "";
+    const category = getElement("maintenanceCategory")?.value || "";
     const description = getElement("maintenanceDescription")?.value.trim() || "";
     const date = getElement("maintenanceDate")?.value || "";
     const mileageInput = getElement("maintenanceMileage");
@@ -472,6 +473,7 @@ function handleMaintenanceFormSubmit(event) {
     if (!validateMaintenanceRecord({
         vehicleID,
         selectedVehicle,
+        category,
         description,
         date,
         mileageInput,
@@ -486,6 +488,7 @@ function handleMaintenanceFormSubmit(event) {
 
     addMaintenanceRecord({
         vehicle: selectedVehicle,
+        category,
         description,
         date,
         mileage,
@@ -502,6 +505,15 @@ function handleMaintenanceFormSubmit(event) {
  */
 function validateMaintenanceRecord(data) {
     let isValid = true;
+
+    if (!data.category) {
+        showMaintenanceError(
+            getElement("maintenanceCategory"),
+            "maintenanceCategoryError",
+            "Please select a maintenance category."
+        );
+        isValid = false;
+    }
 
     if (!data.vehicleID || !data.selectedVehicle) {
         showMaintenanceError(
@@ -585,11 +597,12 @@ function validateMaintenanceRecord(data) {
 /**
  * Create and store a maintenance record.
  */
-function addMaintenanceRecord({ vehicle, description, date, mileage, cost }) {
+function addMaintenanceRecord({ vehicle, category, description, date, mileage, cost }) {
     const record = {
         id: Date.now(),
         vehicleID: vehicle.id,
         vehicleName: `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
+        category,
         description,
         date,
         mileage,
@@ -633,6 +646,9 @@ function createMaintenanceRow(record) {
     const vehicleCell = document.createElement("td");
     vehicleCell.textContent = record.vehicleName;
 
+    const categoryCell = document.createElement("td");
+    categoryCell.textContent = record.category || "Uncategorized";
+
     const descriptionCell = document.createElement("td");
     descriptionCell.textContent = record.description;
 
@@ -649,6 +665,7 @@ function createMaintenanceRow(record) {
 
     row.append(
         vehicleCell,
+        categoryCell,
         descriptionCell,
         dateCell,
         mileageCell,
@@ -769,6 +786,7 @@ function showMaintenanceError(input, errorID, message) {
 function clearMaintenanceErrors() {
     const errorIDs = [
         "vehicleError",
+        "maintenanceCategoryError",
         "descriptionError",
         "dateError",
         "maintenanceMileageError",
@@ -777,6 +795,7 @@ function clearMaintenanceErrors() {
 
     const inputIDs = [
         "maintenanceVehicle",
+        "maintenanceCategory",
         "maintenanceDescription",
         "maintenanceDate",
         "maintenanceMileage",
