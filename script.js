@@ -689,6 +689,40 @@ function updateMaintenanceRecord(recordID, { vehicle, category, description, dat
 }
 
 /**
+ * Delete a maintenance record and refresh the history and expense totals.
+ */
+function deleteMaintenanceRecord(recordID) {
+    const recordIndex = maintenanceRecords.findIndex(
+        record => record.id === recordID
+    );
+
+    if (recordIndex === -1) {
+        return false;
+    }
+
+    const record = maintenanceRecords[recordIndex];
+    const confirmed = window.confirm(
+        `Delete the maintenance record "${record.description}" for ${record.vehicleName}?`
+    );
+
+    if (!confirmed) {
+        return false;
+    }
+
+    maintenanceRecords.splice(recordIndex, 1);
+
+    // If this record is currently being edited, close and reset the form.
+    const editingRecordID = getElement("maintenanceRecordID")?.value;
+    if (editingRecordID && Number(editingRecordID) === recordID) {
+        resetMaintenanceForm();
+    }
+
+    displayMaintenanceRecords();
+    updateCostDisplays();
+    return true;
+}
+
+/**
  * Load an existing maintenance record into the form for editing.
  */
 function editMaintenanceRecord(recordID) {
@@ -774,7 +808,14 @@ function createMaintenanceRow(record) {
     editButton.className = "edit-maintenance-record";
     editButton.textContent = "Edit";
     editButton.addEventListener("click", () => editMaintenanceRecord(record.id));
-    actionsCell.appendChild(editButton);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-maintenance-record";
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click", () => deleteMaintenanceRecord(record.id));
+
+    actionsCell.append(editButton, deleteButton);
 
     row.append(
         vehicleCell,
