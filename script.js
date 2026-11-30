@@ -1,463 +1,772 @@
-let vehicles =[];
-// Get HTML elements
-document.addEventListener("DOMContentLoaded", function () {
-    const vehicleForm = document.getElementById("vehicleForm");
-    const vehicleFormContainer = document.getElementById("vehicleFormContainer");
-    const vehicleList = document.getElementById("vehicleList");
-    const emptyVehicles = document.getElementById("emptyVehicles");
-    const showVehicleForm = document.getElementById("showVehicleForm");
-    const cancelVehicleForm = document.getElementById("cancelVehicleForm");
-    document.getElementById("totalVehicles").textContent = vehicles.length;
-}); 
+/*
+ * Vehicle Maintenance Tracker
+ * ------------------------------------------------------------
+ * Main sections:
+ *  1. Application state and DOM helpers
+ *  2. Initialization and event listeners
+ *  3. Vehicle management
+ *  4. Maintenance record management
+ *  5. Cost tracking
+ *  6. Validation helpers
+ */
 
-// Show the vehicle form
-document.addEventListener("DOMContentLoaded", function () {
-    document.getElementById("showVehicleForm").addEventListener("click", function () {
-        vehicleFormContainer.style.display = "block";
-    });
-});
+// ============================================================
+// 1. APPLICATION STATE AND DOM HELPERS
+// ============================================================
 
-// Hide the vehicle form
-document.addEventListener("DOMContentLoaded", function () {
-    document.getElementById("cancelVehicleForm").addEventListener("click", function () {
-        vehicleFormContainer.style.display = "none";
-        vehicleForm.reset();
-    });
-});
-
-// Add a new vehicle
-document.addEventListener("DOMContentLoaded", function () {
-vehicleForm.addEventListener("submit", function (event) {
-    event.preventDefault();
-    clearVehicleErrors();
-    // Get values from the form
-    const id = document.getElementById("vehicleID").value.trim();
-    const make = document.getElementById("vehicleMake").value.trim();
-    const model = document.getElementById("vehicleModel").value.trim();
-    const year = Number(document.getElementById("vehicleYear").value);
-    const mileage = Number(document.getElementById("vehicleMileage").value);
-    let valid = true;
-    // Basic validation
-    const currentYear = new Date().getFullYear();
-
-    if (make === "") {
-        showVehicleError("makeError", "Make is required.");
-        valid = false;
-    }
-
-    // Validate model
-    if (model === "") {
-        showVehicleError("modelError", "Model is required.");
-        valid = false;
-    }
-
-    // Validate year
-    if (!Number.isInteger(year) || year < 1886 ||
-        year > new Date().getFullYear() + 1) {
-        showVehicleError("yearError", "Enter a valid vehicle year.");
-        valid = false;
-    }
-
-    // Validate mileage
-    if (!Number.isInteger(mileage) || mileage < 0) {
-        showVehicleError("mileageError", "Mileage must be a non-negative integer.");
-        valid = false;
-    }
-
-    if (!valid) return;
-
-    if (id) {
-        const vehicle= vehicles.find(v => v.id === Number(id));
-        if (vehicle) {
-            vehicle.make = make;
-            vehicle.model = model;
-            vehicle.year = year;
-            vehicle.mileage = mileage;
-        }
-        displayVehicles();
-    }
-    else {
-        const vehicle = {
-            id: Date.now(),
-            make: make,
-            model: model,
-            year: year,
-            mileage: mileage
-        };
-        // Add vehicle to array
-        vehicles.push(vehicle);
-    };
-    document.getElementById("totalVehicles").textContent = vehicles.length;
-
-    // Update vehicle display
-    displayVehicles();
-
-    // Reset and hide form
-    vehicleForm.reset();
-    vehicleFormContainer.style.display = "none";
-});
-});
-// Display all vehicles
-function displayVehicles() {
-
-    // Clear existing cards
-    vehicleList.replaceChildren();
-
-    // Display empty message if no vehicles exist
-    emptyVehicles.style.display =
-        vehicles.length === 0 ? "block" : "none";
-
-    // Create a card for each vehicle
-    vehicles.forEach(function (vehicle) {
-
-        const card = document.createElement("div");
-        card.className = "vehicle-card";
-
-        const image = document.createElement("div");
-        image.className = "vehicle-image";
-        image.textContent = "🚘";
-
-        const details = document.createElement("div");
-        details.className = "vehicle-details";
-
-        const status = document.createElement("span");
-        status.className = "vehicle-status";
-        status.textContent = "Active";
-
-        const title = document.createElement("h3");
-        title.textContent = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
-
-        const vehicleID = document.createElement("p");
-        vehicleID.textContent = `Vehicle ID: VH-${vehicle.id}`;
-
-        const info = document.createElement("div");
-        info.className = "vehicle-info";
-
-        const mileageInfo = document.createElement("div");
-
-        const mileageLabel = document.createElement("small");
-        mileageLabel.textContent = "Mileage";
-
-        const mileageValue = document.createElement("strong");
-        mileageValue.textContent =
-            `${vehicle.mileage.toLocaleString()} mi`;
-
-        mileageInfo.append(mileageLabel, mileageValue);
-        info.appendChild(mileageInfo);
-
-        const actions = document.createElement("div");
-actions.classList.add("vehicle-card-actions");
-
-const editButton = document.createElement("button");
-editButton.textContent = "Edit";
-editButton.classList.add("edit-vehicle");
-
-editButton.addEventListener("click", () => {
-    editVehicle(vehicle.id);
-});
-
-const deleteButton = document.createElement("button");
-deleteButton.textContent = "Delete";
-deleteButton.classList.add("delete-vehicle");
-
-deleteButton.addEventListener("click", () => {
-    deleteVehicle(vehicle.id);
-});
-
-actions.appendChild(editButton);
-actions.appendChild(deleteButton);
-
-card.appendChild(actions);
-
-        details.append(
-            status,
-            title,
-            vehicleID,
-            info,
-            actions
-        );
-
-        card.append(image, details);
-
-        vehicleList.appendChild(card);
-    });
-};
-
-
-// Delete a vehicle
-function deleteVehicle(vehicleID) {
-
-    vehicles = vehicles.filter(function (vehicle) {
-        return vehicle.id !== vehicleID;
-    });
-    document.getElementById("totalVehicles").textContent = vehicles.length;
-    displayVehicles();
-}
-
-document.addEventListener("DOMContentLoaded", function () {
-    displayVehicles();
-});
-
-
-
-// Get HTML elements
-document.addEventListener("DOMContentLoaded", function () {
-    const maintenanceForm = document.getElementById("maintenanceForm");
-    const maintenanceFormContainer = document.getElementById("maintenanceFormContainer");
-    const showMaintenanceForm = document.getElementById("showMaintenanceForm");
-    const cancelMaintenanceForm = document.getElementById("cancelMaintenanceForm");
-    const maintenanceVehicle = document.getElementById("maintenanceVehicle");
-    const maintenanceTableBody = document.getElementById("maintenanceTableBody");
-    const emptyMaintenance = document.getElementById("emptyMaintenance");
-
-});
-// Store maintenance records
+let vehicles = [];
 let maintenanceRecords = [];
 
-// Show form
-document.addEventListener("DOMContentLoaded", function () {
-    showMaintenanceForm.addEventListener("click", function () {
-        populateVehicleDropdown();
-        maintenanceFormContainer.style.display = "block";
+/**
+ * Get an element by its ID.
+ * Keeping DOM lookups in one helper makes the code easier to maintain.
+ */
+function getElement(id) {
+    return document.getElementById(id);
+}
+
+/**
+ * Return today's date in YYYY-MM-DD format using local time.
+ */
+function getTodayDate() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+/**
+ * Format a number as US currency.
+ */
+function formatCurrency(amount) {
+    return Number(amount).toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD"
+    });
+}
+
+
+// ============================================================
+// 2. APPLICATION INITIALIZATION AND EVENT LISTENERS
+// ============================================================
+
+/**
+ * Set up the application after the HTML has loaded.
+ * This is the only DOMContentLoaded listener in the file.
+ */
+function initializeApp() {
+    initializeVehicleEvents();
+    initializeMaintenanceEvents();
+
+    displayVehicles();
+    populateVehicleDropdown();
+    displayMaintenanceRecords();
+    updateCostDisplays();
+}
+
+/**
+ * Register vehicle form and button events.
+ */
+function initializeVehicleEvents() {
+    const vehicleForm = getElement("vehicleForm");
+    const showFormButton = getElement("showVehicleForm");
+    const cancelFormButton = getElement("cancelVehicleForm");
+
+    showFormButton?.addEventListener("click", showVehicleForm);
+    cancelFormButton?.addEventListener("click", resetVehicleForm);
+
+    vehicleForm?.addEventListener("submit", handleVehicleFormSubmit);
+}
+
+/**
+ * Register maintenance form and button events.
+ */
+function initializeMaintenanceEvents() {
+    const maintenanceForm = getElement("maintenanceForm");
+    const showFormButton = getElement("showMaintenanceForm");
+    const cancelFormButton = getElement("cancelMaintenanceForm");
+
+    showFormButton?.addEventListener("click", showMaintenanceForm);
+    cancelFormButton?.addEventListener("click", resetMaintenanceForm);
+
+    maintenanceForm?.addEventListener("submit", handleMaintenanceFormSubmit);
+}
+
+
+// ============================================================
+// 3. VEHICLE MANAGEMENT
+// ============================================================
+
+/**
+ * Show the vehicle form in add mode.
+ */
+function showVehicleForm() {
+    resetVehicleFormFields();
+
+    const container = getElement("vehicleFormContainer");
+    if (container) {
+        container.style.display = "block";
+    }
+}
+
+/**
+ * Reset the vehicle form fields and return it to add mode.
+ */
+function resetVehicleFormFields() {
+    const form = getElement("vehicleForm");
+    form?.reset();
+
+    const idInput = getElement("vehicleID");
+    if (idInput) {
+        idInput.value = "";
+    }
+
+    const title = getElement("vehicleFormTitle");
+    if (title) {
+        title.textContent = "Add Vehicle";
+    }
+
+    const submitButton = getElement("vehicleSubmitButton");
+    if (submitButton) {
+        submitButton.textContent = "Add Vehicle";
+    }
+
+    clearVehicleErrors();
+}
+
+/**
+ * Reset and hide the vehicle form.
+ */
+function resetVehicleForm() {
+    resetVehicleFormFields();
+
+    const container = getElement("vehicleFormContainer");
+    if (container) {
+        container.style.display = "none";
+    }
+}
+
+/**
+ * Read vehicle form values and validate them before saving.
+ */
+function handleVehicleFormSubmit(event) {
+    event.preventDefault();
+    clearVehicleErrors();
+
+    const id = getElement("vehicleID")?.value.trim() || "";
+    const make = getElement("vehicleMake")?.value.trim() || "";
+    const model = getElement("vehicleModel")?.value.trim() || "";
+    const yearValue = getElement("vehicleYear")?.value.trim() || "";
+    const mileageValue = getElement("vehicleMileage")?.value.trim() || "";
+
+    const year = Number(yearValue);
+    const mileage = Number(mileageValue);
+
+    if (!validateVehicle(make, model, yearValue, year, mileageValue, mileage)) {
+        return;
+    }
+
+    const vehicleData = { make, model, year, mileage };
+
+    if (id) {
+        updateVehicle(Number(id), vehicleData);
+    } else {
+        addVehicle(vehicleData);
+    }
+
+    resetVehicleForm();
+    updateVehicleDisplays();
+}
+
+/**
+ * Validate all vehicle fields.
+ * Returns true only when every field is valid.
+ */
+function validateVehicle(make, model, yearValue, year, mileageValue, mileage) {
+    let isValid = true;
+    const maximumYear = new Date().getFullYear() + 1;
+
+    if (!make) {
+        showVehicleError("makeError", "Make is required.");
+        isValid = false;
+    }
+
+    if (!model) {
+        showVehicleError("modelError", "Model is required.");
+        isValid = false;
+    }
+
+    if (
+        !yearValue ||
+        !Number.isInteger(year) ||
+        year < 1886 ||
+        year > maximumYear
+    ) {
+        showVehicleError("yearError", "Enter a valid vehicle year.");
+        isValid = false;
+    }
+
+    if (
+        !mileageValue ||
+        !Number.isInteger(mileage) ||
+        mileage < 0
+    ) {
+        showVehicleError(
+            "mileageError",
+            "Mileage must be a non-negative integer."
+        );
+        isValid = false;
+    }
+
+    return isValid;
+}
+
+/**
+ * Add a vehicle to the application.
+ */
+function addVehicle(vehicleData) {
+    const vehicle = {
+        id: Date.now(),
+        make: vehicleData.make,
+        model: vehicleData.model,
+        year: vehicleData.year,
+        mileage: vehicleData.mileage
+    };
+
+    vehicles.push(vehicle);
+    return vehicle;
+}
+
+/**
+ * Update an existing vehicle.
+ */
+function updateVehicle(vehicleID, vehicleData) {
+    const vehicle = vehicles.find(item => item.id === vehicleID);
+
+    if (!vehicle) {
+        return false;
+    }
+
+    Object.assign(vehicle, vehicleData);
+    return true;
+}
+
+/**
+ * Load a vehicle's information into the form for editing.
+ */
+function editVehicle(id) {
+    const vehicle = vehicles.find(item => item.id === id);
+
+    if (!vehicle) {
+        return;
+    }
+
+    getElement("vehicleID").value = vehicle.id;
+    getElement("vehicleMake").value = vehicle.make;
+    getElement("vehicleModel").value = vehicle.model;
+    getElement("vehicleYear").value = vehicle.year;
+    getElement("vehicleMileage").value = vehicle.mileage;
+
+    getElement("vehicleFormTitle").textContent = "Edit Vehicle";
+    getElement("vehicleSubmitButton").textContent = "Save Changes";
+    getElement("vehicleFormContainer").style.display = "block";
+
+    getElement("vehicleFormContainer").scrollIntoView?.({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+/**
+ * Delete a vehicle and refresh related displays.
+ */
+function deleteVehicle(vehicleID) {
+    const originalLength = vehicles.length;
+    vehicles = vehicles.filter(vehicle => vehicle.id !== vehicleID);
+
+    if (vehicles.length === originalLength) {
+        return;
+    }
+
+    updateVehicleDisplays();
+}
+
+/**
+ * Refresh every display that depends on the vehicle list.
+ */
+function updateVehicleDisplays() {
+    displayVehicles();
+    populateVehicleDropdown();
+
+    const totalVehicles = getElement("totalVehicles");
+    if (totalVehicles) {
+        totalVehicles.textContent = vehicles.length;
+    }
+
+    // Retain the custom event in case another part of the application uses it.
+    document.dispatchEvent(new CustomEvent("vehiclesUpdated"));
+}
+
+/**
+ * Render all vehicle cards.
+ */
+function displayVehicles() {
+    const vehicleList = getElement("vehicleList");
+    const emptyMessage = getElement("emptyVehicles");
+
+    if (!vehicleList || !emptyMessage) {
+        return;
+    }
+
+    vehicleList.replaceChildren();
+    emptyMessage.style.display = vehicles.length === 0 ? "block" : "none";
+
+    vehicles.forEach(vehicle => {
+        vehicleList.appendChild(createVehicleCard(vehicle));
     });
 
+    const totalVehicles = getElement("totalVehicles");
+    if (totalVehicles) {
+        totalVehicles.textContent = vehicles.length;
+    }
+}
 
-// Hide form
-cancelMaintenanceForm.addEventListener("click", function () {
-    maintenanceForm.reset();
+/**
+ * Build and return one vehicle card.
+ */
+function createVehicleCard(vehicle) {
+    const card = document.createElement("div");
+    card.className = "vehicle-card";
+
+    const image = document.createElement("div");
+    image.className = "vehicle-image";
+    image.textContent = "🚘";
+
+    const details = document.createElement("div");
+    details.className = "vehicle-details";
+
+    const status = document.createElement("span");
+    status.className = "vehicle-status";
+    status.textContent = "Active";
+
+    const title = document.createElement("h3");
+    title.textContent = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
+
+    const idText = document.createElement("p");
+    idText.textContent = `Vehicle ID: VH-${vehicle.id}`;
+
+    const info = document.createElement("div");
+    info.className = "vehicle-info";
+
+    const mileageInfo = document.createElement("div");
+    const mileageLabel = document.createElement("small");
+    mileageLabel.textContent = "Mileage";
+
+    const mileageValue = document.createElement("strong");
+    mileageValue.textContent = `${vehicle.mileage.toLocaleString()} mi`;
+
+    mileageInfo.append(mileageLabel, mileageValue);
+    info.appendChild(mileageInfo);
+
+    const actions = document.createElement("div");
+    actions.className = "vehicle-card-actions";
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "edit-vehicle";
+    editButton.textContent = "Edit";
+    editButton.addEventListener("click", () => editVehicle(vehicle.id));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-vehicle";
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click", () => deleteVehicle(vehicle.id));
+
+    actions.append(editButton, deleteButton);
+    details.append(status, title, idText, info, actions);
+    card.append(image, details);
+
+    return card;
+}
+
+
+// ============================================================
+// 4. MAINTENANCE RECORD MANAGEMENT
+// ============================================================
+
+/**
+ * Show the maintenance form and refresh its vehicle options.
+ */
+function showMaintenanceForm() {
+    populateVehicleDropdown();
+
+    const container = getElement("maintenanceFormContainer");
+    if (container) {
+        container.style.display = "block";
+    }
+}
+
+/**
+ * Reset and hide the maintenance form.
+ */
+function resetMaintenanceForm() {
+    getElement("maintenanceForm")?.reset();
     clearMaintenanceErrors();
-    maintenanceFormContainer.style.display = "none";
-});
 
-// Populate vehicle dropdown using existing vehicles array
+    const container = getElement("maintenanceFormContainer");
+    if (container) {
+        container.style.display = "none";
+    }
+}
+
+/**
+ * Populate the maintenance vehicle selector from the current vehicle list.
+ */
 function populateVehicleDropdown() {
+    const vehicleSelect = getElement("maintenanceVehicle");
 
-    maintenanceVehicle.replaceChildren();
+    if (!vehicleSelect) {
+        return;
+    }
+
+    vehicleSelect.replaceChildren();
 
     const defaultOption = document.createElement("option");
     defaultOption.value = "";
     defaultOption.textContent = "Select a vehicle";
-    maintenanceVehicle.appendChild(defaultOption);
+    vehicleSelect.appendChild(defaultOption);
 
-    vehicles.forEach(function (vehicle) {
-
+    vehicles.forEach(vehicle => {
         const option = document.createElement("option");
-
         option.value = vehicle.id;
-        option.textContent =
-            `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
-
-        maintenanceVehicle.appendChild(option);
+        option.textContent = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
+        vehicleSelect.appendChild(option);
     });
 }
 
-// Update dropdown whenever vehicles are added or deleted
-document.addEventListener("vehiclesUpdated", function () {
-    populateVehicleDropdown();
-});
-});
-// Add maintenance record
-document.addEventListener("DOMContentLoaded", function () {
-maintenanceForm.addEventListener("submit", function (event) {
-
+/**
+ * Handle maintenance form submission.
+ */
+function handleMaintenanceFormSubmit(event) {
     event.preventDefault();
-
     clearMaintenanceErrors();
 
-    // Get form values
-    const vehicleID = maintenanceVehicle.value;
-    const description = document
-        .getElementById("maintenanceDescription").value.trim();
+    const vehicleID = getElement("maintenanceVehicle")?.value || "";
+    const description = getElement("maintenanceDescription")?.value.trim() || "";
+    const date = getElement("maintenanceDate")?.value || "";
+    const mileageInput = getElement("maintenanceMileage");
+    const costInput = getElement("maintenanceCost");
 
-    const date = document.getElementById("maintenanceDate").value;
-    const mileageInput = document.getElementById("maintenanceMileage");
-    const costInput = document.getElementById("maintenanceCost");
+    const mileageValue = mileageInput?.value.trim() || "";
+    const costValue = costInput?.value.trim() || "";
+    const mileage = Number(mileageValue);
+    const cost = Number(costValue);
 
-    const mileage = Number(mileageInput.value);
-    const cost = Number(costInput.value);
+    const selectedVehicle = vehicles.find(
+        vehicle => vehicle.id === Number(vehicleID)
+    );
 
-    let valid = true;
-
-    // Find selected vehicle
-    const selectedVehicle = vehicles.find(function (vehicle) {
-        return vehicle.id === Number(vehicleID);
-    });
-
-    // Validate vehicle
-    if (!vehicleID || !selectedVehicle) {
-        showMaintenanceError(
-            maintenanceVehicle,
-            "vehicleError",
-            "Please select a registered vehicle."
-        );
-        valid = false;
-    }
-
-    // Validate description
-    if (description === "") {
-        showMaintenanceError(
-            document.getElementById("maintenanceDescription"),
-            "descriptionError",
-            "Please enter the type of maintenance performed."
-        );
-        valid = false;
-    }
-
-    // Validate date
-    if (!date) {
-        showMaintenanceError(
-            document.getElementById("maintenanceDate"),
-            "dateError",
-            "Please select the date of maintenance."
-        );
-        valid = false;
-    }
-    else if (date > new Date().toLocaleDateString("en-CA")) {
-        showMaintenanceError(
-            document.getElementById("maintenanceDate"),
-            "dateError",
-            "Maintenance date cannot be in the future."
-        );
-        valid = false;
-    }
-
-    // Validate mileage
-    if (mileageInput.value.trim() === "") {
-        showMaintenanceError(
-            mileageInput,
-            "maintenanceMileageError",
-            "Please enter the vehicle mileage."
-        );
-        valid = false;
-    }
-    else if (!Number.isInteger(mileage) || mileage < 0) {
-        showMaintenanceError(
-            mileageInput,
-            "maintenanceMileageError",
-            "Mileage must be a non-negative whole number."
-        );
-        valid = false;
-    }
-    else if (selectedVehicle && mileage > selectedVehicle.mileage) {
-        showMaintenanceError(
-            mileageInput,
-            "maintenanceMileageError",
-            "Mileage cannot exceed the vehicle's current recorded mileage."
-        );
-        valid = false;
-    }
-
-    // Validate cost
-    if (costInput.value.trim() === "") {
-        showMaintenanceError(
-            costInput,
-            "costError",
-            "Please enter the maintenance cost."
-        );
-        valid = false;
-    }
-    else if (!Number.isFinite(cost) || cost < 0) {
-        showMaintenanceError(
-            costInput,
-            "costError",
-            "Cost must be a valid non-negative amount."
-        );
-        valid = false;
-    }
-
-    // Stop if validation fails
-    if (!valid) {
+    if (!validateMaintenanceRecord({
+        vehicleID,
+        selectedVehicle,
+        description,
+        date,
+        mileageInput,
+        mileageValue,
+        mileage,
+        costInput,
+        costValue,
+        cost
+    })) {
         return;
     }
 
-    // Create maintenance record
-    const record = {
-        id: Date.now(),
-        vehicleID: selectedVehicle.id,
-        vehicleName:
-            `${selectedVehicle.year} ${selectedVehicle.make} ${selectedVehicle.model}`,
-        description: description,
-        date: date,
-        mileage: mileage,
-        cost: cost
-    };
+    addMaintenanceRecord({
+        vehicle: selectedVehicle,
+        description,
+        date,
+        mileage,
+        cost
+    });
 
-    // Add record to array
-    maintenanceRecords.push(record);
-
-    // Refresh maintenance history
+    resetMaintenanceForm();
     displayMaintenanceRecords();
     updateCostDisplays();
+}
 
-    // Reset and hide form
-    maintenanceForm.reset();
-    maintenanceFormContainer.style.display = "none";
-});
-});
+/**
+ * Validate the maintenance form fields.
+ */
+function validateMaintenanceRecord(data) {
+    let isValid = true;
 
-// Display maintenance records
+    if (!data.vehicleID || !data.selectedVehicle) {
+        showMaintenanceError(
+            getElement("maintenanceVehicle"),
+            "vehicleError",
+            "Please select a registered vehicle."
+        );
+        isValid = false;
+    }
+
+    if (!data.description) {
+        showMaintenanceError(
+            getElement("maintenanceDescription"),
+            "descriptionError",
+            "Please enter the type of maintenance performed."
+        );
+        isValid = false;
+    }
+
+    if (!data.date) {
+        showMaintenanceError(
+            getElement("maintenanceDate"),
+            "dateError",
+            "Please select the date of maintenance."
+        );
+        isValid = false;
+    } else if (data.date > getTodayDate()) {
+        showMaintenanceError(
+            getElement("maintenanceDate"),
+            "dateError",
+            "Maintenance date cannot be in the future."
+        );
+        isValid = false;
+    }
+
+    if (!data.mileageValue) {
+        showMaintenanceError(
+            data.mileageInput,
+            "maintenanceMileageError",
+            "Please enter the vehicle mileage."
+        );
+        isValid = false;
+    } else if (!Number.isInteger(data.mileage) || data.mileage < 0) {
+        showMaintenanceError(
+            data.mileageInput,
+            "maintenanceMileageError",
+            "Mileage must be a non-negative whole number."
+        );
+        isValid = false;
+    } else if (
+        data.selectedVehicle &&
+        data.mileage > data.selectedVehicle.mileage
+    ) {
+        showMaintenanceError(
+            data.mileageInput,
+            "maintenanceMileageError",
+            "Mileage cannot exceed the vehicle's current recorded mileage."
+        );
+        isValid = false;
+    }
+
+    if (!data.costValue) {
+        showMaintenanceError(
+            data.costInput,
+            "costError",
+            "Please enter the maintenance cost."
+        );
+        isValid = false;
+    } else if (!Number.isFinite(data.cost) || data.cost < 0) {
+        showMaintenanceError(
+            data.costInput,
+            "costError",
+            "Cost must be a valid non-negative amount."
+        );
+        isValid = false;
+    }
+
+    return isValid;
+}
+
+/**
+ * Create and store a maintenance record.
+ */
+function addMaintenanceRecord({ vehicle, description, date, mileage, cost }) {
+    const record = {
+        id: Date.now(),
+        vehicleID: vehicle.id,
+        vehicleName: `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
+        description,
+        date,
+        mileage,
+        cost
+    };
+
+    maintenanceRecords.push(record);
+    return record;
+}
+
+/**
+ * Render maintenance records, newest date first.
+ */
 function displayMaintenanceRecords() {
+    const tableBody = getElement("maintenanceTableBody");
+    const emptyMessage = getElement("emptyMaintenance");
 
-    maintenanceTableBody.replaceChildren();
+    if (!tableBody || !emptyMessage) {
+        return;
+    }
 
-    emptyMaintenance.style.display =
+    tableBody.replaceChildren();
+    emptyMessage.style.display =
         maintenanceRecords.length === 0 ? "block" : "none";
 
-    // Display newest records first
-    const sortedRecords = [...maintenanceRecords].sort(function (a, b) {
-        return b.date.localeCompare(a.date);
-    });
+    const sortedRecords = [...maintenanceRecords].sort(
+        (first, second) => second.date.localeCompare(first.date)
+    );
 
-    sortedRecords.forEach(function (record) {
-
-        const row = document.createElement("tr");
-
-        const vehicleCell = document.createElement("td");
-        vehicleCell.textContent = record.vehicleName;
-
-        const descriptionCell = document.createElement("td");
-        descriptionCell.textContent = record.description;
-
-        const dateCell = document.createElement("td");
-        dateCell.textContent = new Date(
-            record.date + "T00:00:00"
-        ).toLocaleDateString();
-
-        const mileageCell = document.createElement("td");
-        mileageCell.textContent =
-            `${record.mileage.toLocaleString()} mi`;
-
-        const costCell = document.createElement("td");
-        costCell.textContent = record.cost.toLocaleString(
-            "en-US",
-            {
-                style: "currency",
-                currency: "USD"
-            }
-        );
-
-        row.append(
-            vehicleCell,
-            descriptionCell,
-            dateCell,
-            mileageCell,
-            costCell
-        );
-
-        maintenanceTableBody.appendChild(row);
+    sortedRecords.forEach(record => {
+        tableBody.appendChild(createMaintenanceRow(record));
     });
 }
 
-// Display an individual validation error
+/**
+ * Build and return one maintenance table row.
+ */
+function createMaintenanceRow(record) {
+    const row = document.createElement("tr");
+
+    const vehicleCell = document.createElement("td");
+    vehicleCell.textContent = record.vehicleName;
+
+    const descriptionCell = document.createElement("td");
+    descriptionCell.textContent = record.description;
+
+    const dateCell = document.createElement("td");
+    dateCell.textContent = new Date(
+        `${record.date}T00:00:00`
+    ).toLocaleDateString();
+
+    const mileageCell = document.createElement("td");
+    mileageCell.textContent = `${record.mileage.toLocaleString()} mi`;
+
+    const costCell = document.createElement("td");
+    costCell.textContent = formatCurrency(record.cost);
+
+    row.append(
+        vehicleCell,
+        descriptionCell,
+        dateCell,
+        mileageCell,
+        costCell
+    );
+
+    return row;
+}
+
+
+// ============================================================
+// 5. COST TRACKING
+// ============================================================
+
+/**
+ * Calculate the total cost of a set of maintenance records.
+ * The optional parameter makes this function easy to test independently.
+ */
+function costTracker(records = maintenanceRecords) {
+    const totalCost = records.reduce(
+        (sum, record) => sum + Number(record.cost || 0),
+        0
+    );
+
+    return Number(totalCost.toFixed(2));
+}
+
+/**
+ * Update all cost summary elements.
+ */
+function updateCostDisplays() {
+    const formattedTotal = formatCurrency(costTracker());
+
+    const dashboard = getElement("expenseDashboard");
+    const summary = getElement("expenseSummary");
+
+    if (dashboard) {
+        dashboard.textContent = formattedTotal;
+    }
+
+    if (summary) {
+        summary.textContent = formattedTotal;
+    }
+}
+
+
+// ============================================================
+// 6. VALIDATION AND ERROR DISPLAY HELPERS
+// ============================================================
+
+/**
+ * Display a vehicle validation error.
+ */
+function showVehicleError(errorID, message) {
+    const errorElement = getElement(errorID);
+
+    if (errorElement) {
+        errorElement.textContent = message;
+    }
+
+    const inputID = {
+        makeError: "vehicleMake",
+        modelError: "vehicleModel",
+        yearError: "vehicleYear",
+        mileageError: "vehicleMileage"
+    }[errorID];
+
+    getElement(inputID)?.classList.add("invalid");
+}
+
+/**
+ * Clear all vehicle validation messages and input styles.
+ */
+function clearVehicleErrors() {
+    const errorIDs = [
+        "makeError",
+        "modelError",
+        "yearError",
+        "mileageError"
+    ];
+
+    const inputIDs = [
+        "vehicleMake",
+        "vehicleModel",
+        "vehicleYear",
+        "vehicleMileage"
+    ];
+
+    errorIDs.forEach(id => {
+        const errorElement = getElement(id);
+        if (errorElement) {
+            errorElement.textContent = "";
+        }
+    });
+
+    inputIDs.forEach(id => {
+        const input = getElement(id);
+        input?.classList.remove("invalid", "valid");
+    });
+}
+
+/**
+ * Display a maintenance validation error.
+ */
 function showMaintenanceError(input, errorID, message) {
+    const errorElement = getElement(errorID);
 
-    document.getElementById(errorID).textContent = message;
-    input.classList.add("invalid");
+    if (errorElement) {
+        errorElement.textContent = message;
+    }
+
+    input?.classList.add("invalid");
 }
 
-// Clear maintenance validation errors
+/**
+ * Clear all maintenance validation messages and input styles.
+ */
 function clearMaintenanceErrors() {
-
     const errorIDs = [
         "vehicleError",
         "descriptionError",
@@ -474,107 +783,21 @@ function clearMaintenanceErrors() {
         "maintenanceCost"
     ];
 
-    errorIDs.forEach(function (id) {
-        document.getElementById(id).textContent = "";
-    });
-
-    inputIDs.forEach(function (id) {
-        document.getElementById(id).classList.remove("invalid");
-    });
-}
-
-// Initial setup
-document.addEventListener("DOMContentLoaded", function () {
-    populateVehicleDropdown();
-    displayMaintenanceRecords();
-});
-
-function costTracker(records = maintenanceRecords) {
-    const totalCost = records.reduce(function (sum, record) {
-        return sum + record.cost;
-    }, 0);
-    return Number(totalCost.toFixed(2));
-}
-// connect Cost Tracker to displays
-function updateCostDisplays() {
-    document.getElementById("expenseDashboard").textContent = costTracker().toLocaleString(
-        "en-US",
-        {
-            style: "currency",
-            currency: "USD"
+    errorIDs.forEach(id => {
+        const errorElement = getElement(id);
+        if (errorElement) {
+            errorElement.textContent = "";
         }
-    );
-    document.getElementById("expenseSummary").textContent = costTracker().toLocaleString(
-        "en-US",
-        {
-            style: "currency",
-            currency: "USD"
-        }
-    );
-};
-document.addEventListener("DOMContentLoaded", function () {
-    updateCostDisplays();
-});
-function editVehicle(id) {
-    const vehicle = vehicles.find(v => v.id === id);
+    });
 
-    if (!vehicle) return;
-
-    // Fill form with existing vehicle information
-    document.getElementById("vehicleID").value = vehicle.id;
-    vehicleMake.value = vehicle.make;
-    vehicleModel.value = vehicle.model;
-    vehicleYear.value = vehicle.year;
-    vehicleMileage.value = vehicle.mileage;
-
-    // Change form appearance
-    document.getElementById("vehicleFormTitle").textContent = "Edit Vehicle";
-    document.getElementById("vehicleSubmitButton").textContent = "Save Changes";
-
-    // Show form
-    vehicleFormContainer.style.display = "block";
-
-    // Scroll to form
-    vehicleFormContainer.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
+    inputIDs.forEach(id => {
+        getElement(id)?.classList.remove("invalid", "valid");
     });
 }
 
-function resetVehicleForm() {
-    vehicleForm.reset();
 
-    document.getElementById("vehicleID").value = "";
+// ============================================================
+// START THE APPLICATION
+// ============================================================
 
-    document.getElementById("vehicleFormTitle").textContent = "Add Vehicle";
-    document.getElementById("vehicleSubmitButton").textContent = "Add Vehicle";
-
-    clearVehicleErrors();
-
-    vehicleFormContainer.style.display = "none";
-}
-function clearVehicleErrors() {
-    const errorIDs = [
-        "makeError",
-        "modelError",
-        "yearError",
-        "mileageError"
-    ];
-
-    const inputIDs = [
-        "vehicleMake",
-        "vehicleModel",
-        "vehicleYear",
-        "vehicleMileage"
-    ];
-
-    errorIDs.forEach(function (id) {
-        document.getElementById(id).textContent = "";
-    });
-
-    inputIDs.forEach(function (id) {
-        const input = document.getElementById(id);
-        input.classList.remove("invalid");
-        input.classList.remove("valid");
-    });
-}
+document.addEventListener("DOMContentLoaded", initializeApp);
