@@ -14,8 +14,23 @@
 // 1. APPLICATION STATE AND DOM HELPERS
 // ============================================================
 
-let vehicles = [];
-let maintenanceRecords = [];
+let vehicles = [{
+    "id": 1796145869849,
+    "make": "Toyota",
+    "model": "Camry",
+    "year": 1999,
+    "mileage": 32413423
+}];
+let maintenanceRecords = [{
+    "id": 1796145894500,
+    "vehicleID": 1796145869849,
+    "vehicleName": "1999 Toyota Camry",
+    "category": "Oil Change",
+    "description": "Oil Change",
+    "date": "2026-11-17",
+    "mileage": 3938,
+    "cost": 32
+}];
 
 /**
  * Get an element by its ID.
