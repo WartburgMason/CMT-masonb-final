@@ -14,8 +14,23 @@
 // 1. APPLICATION STATE AND DOM HELPERS
 // ============================================================
 
-let vehicles = [];
-let maintenanceRecords = [];
+let vehicles = [{
+    "id": 1796145869849,
+    "make": "Toyota",
+    "model": "Camry",
+    "year": 1999,
+    "mileage": 32413423
+}];
+let maintenanceRecords = [{
+    "id": 1796145894500,
+    "vehicleID": 1796145869849,
+    "vehicleName": "1999 Toyota Camry",
+    "category": "Oil Change",
+    "description": "Oil Change",
+    "date": "2026-11-17",
+    "mileage": 3938,
+    "cost": 32
+}];
 
 /**
  * Get an element by its ID.
@@ -85,6 +100,7 @@ function initializeVehicleEvents() {
  */
 function initializeMaintenanceEvents() {
     const maintenanceForm = getElement("maintenanceForm");
+    ensureMaintenanceRecordIDField();
     const showFormButton = getElement("showMaintenanceForm");
     const cancelFormButton = getElement("cancelMaintenanceForm");
 
@@ -414,11 +430,55 @@ function showMaintenanceForm() {
  */
 function resetMaintenanceForm() {
     getElement("maintenanceForm")?.reset();
+    const recordIDInput = getElement("maintenanceRecordID");
+    if (recordIDInput) {
+        recordIDInput.value = "";
+    }
+
+    setMaintenanceSubmitMode(false);
     clearMaintenanceErrors();
 
     const container = getElement("maintenanceFormContainer");
     if (container) {
         container.style.display = "none";
+    }
+}
+
+/**
+ * Add a hidden record ID field if the HTML form does not already contain one.
+ * This lets the same form handle both adding and editing records.
+ */
+function ensureMaintenanceRecordIDField() {
+    const form = getElement("maintenanceForm");
+    if (!form || getElement("maintenanceRecordID")) {
+        return;
+    }
+
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.id = "maintenanceRecordID";
+    input.name = "maintenanceRecordID";
+    form.appendChild(input);
+}
+
+/** Update the form's submit label when switching between add and edit. */
+function setMaintenanceSubmitMode(isEditing) {
+    const submitButton = getElement("maintenanceForm")?.querySelector(
+        'button[type="submit"], input[type="submit"]'
+    );
+
+    if (submitButton) {
+        const label = isEditing ? "Save Changes" : "Add Maintenance Record";
+        if (submitButton.tagName === "INPUT") {
+            submitButton.value = label;
+        } else {
+            submitButton.textContent = label;
+        }
+    }
+
+    const title = getElement("maintenanceFormTitle");
+    if (title) {
+        title.textContent = isEditing ? "Edit Maintenance Record" : "Add Maintenance Record";
     }
 }
 
@@ -454,6 +514,7 @@ function handleMaintenanceFormSubmit(event) {
     event.preventDefault();
     clearMaintenanceErrors();
 
+    const recordID = getElement("maintenanceRecordID")?.value || "";
     const vehicleID = getElement("maintenanceVehicle")?.value || "";
     const category = getElement("maintenanceCategory")?.value || "";
     const description = getElement("maintenanceDescription")?.value.trim() || "";
@@ -486,14 +547,20 @@ function handleMaintenanceFormSubmit(event) {
         return;
     }
 
-    addMaintenanceRecord({
+    const recordData = {
         vehicle: selectedVehicle,
         category,
         description,
         date,
         mileage,
         cost
-    });
+    };
+
+    if (recordID) {
+        updateMaintenanceRecord(Number(recordID), recordData);
+    } else {
+        addMaintenanceRecord(recordData);
+    }
 
     resetMaintenanceForm();
     displayMaintenanceRecords();
@@ -614,6 +681,91 @@ function addMaintenanceRecord({ vehicle, category, description, date, mileage, c
 }
 
 /**
+ * Update an existing maintenance record with the values from the form.
+ */
+function updateMaintenanceRecord(recordID, { vehicle, category, description, date, mileage, cost }) {
+    const record = maintenanceRecords.find(item => item.id === recordID);
+
+    if (!record) {
+        return false;
+    }
+
+    Object.assign(record, {
+        vehicleID: vehicle.id,
+        vehicleName: `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
+        category,
+        description,
+        date,
+        mileage,
+        cost
+    });
+
+    return true;
+}
+
+/**
+ * Delete a maintenance record and refresh the history and expense totals.
+ */
+function deleteMaintenanceRecord(recordID) {
+    const recordIndex = maintenanceRecords.findIndex(
+        record => record.id === recordID
+    );
+
+    if (recordIndex === -1) {
+        return false;
+    }
+
+    const record = maintenanceRecords[recordIndex];
+    const confirmed = window.confirm(
+        `Delete the maintenance record "${record.description}" for ${record.vehicleName}?`
+    );
+
+    if (!confirmed) {
+        return false;
+    }
+
+    maintenanceRecords.splice(recordIndex, 1);
+
+    // If this record is currently being edited, close and reset the form.
+    const editingRecordID = getElement("maintenanceRecordID")?.value;
+    if (editingRecordID && Number(editingRecordID) === recordID) {
+        resetMaintenanceForm();
+    }
+
+    displayMaintenanceRecords();
+    updateCostDisplays();
+    return true;
+}
+
+/**
+ * Load an existing maintenance record into the form for editing.
+ */
+function editMaintenanceRecord(recordID) {
+    const record = maintenanceRecords.find(item => item.id === recordID);
+    if (!record) {
+        return;
+    }
+
+    populateVehicleDropdown();
+    getElement("maintenanceRecordID").value = record.id;
+    getElement("maintenanceVehicle").value = String(record.vehicleID);
+    getElement("maintenanceCategory").value = record.category || "";
+    getElement("maintenanceDescription").value = record.description;
+    getElement("maintenanceDate").value = record.date;
+    getElement("maintenanceMileage").value = record.mileage;
+    getElement("maintenanceCost").value = record.cost;
+
+    clearMaintenanceErrors();
+    setMaintenanceSubmitMode(true);
+
+    const container = getElement("maintenanceFormContainer");
+    if (container) {
+        container.style.display = "block";
+        container.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    }
+}
+
+/**
  * Render maintenance records, newest date first.
  */
 function displayMaintenanceRecords() {
@@ -663,13 +815,31 @@ function createMaintenanceRow(record) {
     const costCell = document.createElement("td");
     costCell.textContent = formatCurrency(record.cost);
 
+    const actionsCell = document.createElement("td");
+    actionsCell.className = "maintenance-record-actions";
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "edit-maintenance-record";
+    editButton.textContent = "Edit";
+    editButton.addEventListener("click", () => editMaintenanceRecord(record.id));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-maintenance-record";
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click", () => deleteMaintenanceRecord(record.id));
+
+    actionsCell.append(editButton, deleteButton);
+
     row.append(
         vehicleCell,
         categoryCell,
         descriptionCell,
         dateCell,
         mileageCell,
-        costCell
+        costCell,
+        actionsCell
     );
 
     return row;

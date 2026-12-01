@@ -702,11 +702,21 @@ tbody tr:last-child td {
     font-weight: bold;
     padding: 12px 18px;
     border-radius: 6px;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.primary-button:hover {
+    background-color: #1f6fad;
+    box-shadow: 0 4px 10px rgba(38, 127, 202, 0.2);
 }
 
 .cancel-button {
     background-color: #edf0f5;
     color: #526176;
+}
+
+.cancel-button:hover {
+    background-color: #dde4ed;
 }
 
 /* Vehicle Cards */
@@ -897,31 +907,23 @@ tbody tr:last-child td {
     background-color: #f8faff;
 }
 
-@media (max-width: 600px) {
-    .maintenance-form-grid {
-        grid-template-columns: 1fr;
-    }
+.maintenance-record-actions {
+    text-align: center;
 }
-.edit-vehicle {
-    background-color: #2563eb;
-    color: white;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 5px;
+
+.edit-maintenance-record {
+    border: 1px solid #b9d8f5;
+    background-color: #edf6ff;
+    color: #2679c7;
+    padding: 7px 11px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: bold;
     cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.edit-vehicle:hover {
-    background-color: #1d4ed8;
-}
-
-.vehicle-card-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 12px;
-}
-
-.edit-vehicle,
-.delete-vehicle {
-    flex: 1;
-}
+.edit-maintenance-record:hover {
+    border-color: #2679c7;
+    background-color: #2679c7;/*
+ *
