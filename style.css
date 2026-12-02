@@ -1020,3 +1020,53 @@ tbody tr:last-child td {
         grid-template-columns: 1fr;
     }
 }
+
+/* Maintenance history filters */
+.maintenance-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(140px, 1fr)) auto;
+    gap: 14px;
+    align-items: end;
+    padding: 18px;
+    margin: 18px 0;
+    background: #f7f9fc;
+    border: 1px solid #e5ebf3;
+    border-radius: 9px;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.filter-field label {
+    color: #526176;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.filter-field select,
+.filter-field input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 11px;
+    border: 1px solid #dce5ef;
+    border-radius: 6px;
+    background: #fff;
+    color: #263247;
+    font-size: 13px;
+}
+
+@media (max-width: 1000px) {
+    .maintenance-filters {
+        grid-template-columns: repeat(2, minmax(140px, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .maintenance-filters {
+        grid-template-columns: 1fr;
+    }
+}

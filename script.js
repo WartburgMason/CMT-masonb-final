@@ -104,6 +104,7 @@ function initializeApp() {
 
     displayVehicles();
     populateVehicleDropdown();
+    initializeMaintenanceFilters();
     displayMaintenanceRecords();
     updateCostDisplays();
     refreshMaintenanceBoards();
@@ -542,6 +543,50 @@ function populateVehicleDropdown() {
         option.textContent = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
         vehicleSelect.appendChild(option);
     });
+
+    populateMaintenanceFilterVehicles();
+}
+
+/**
+ * Populate the vehicle filter without changing the selected filter when possible.
+ */
+function populateMaintenanceFilterVehicles() {
+    const filter = getElement("filterVehicle");
+    if (!filter) return;
+
+    const selectedValue = filter.value;
+    filter.replaceChildren();
+
+    const allOption = document.createElement("option");
+    allOption.value = "";
+    allOption.textContent = "All vehicles";
+    filter.appendChild(allOption);
+
+    vehicles.forEach(vehicle => {
+        const option = document.createElement("option");
+        option.value = String(vehicle.id);
+        option.textContent = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
+        filter.appendChild(option);
+    });
+
+    filter.value = [...filter.options].some(option => option.value === selectedValue)
+        ? selectedValue : "";
+}
+
+/**
+ * Set up maintenance history filters. Date filtering uses an inclusive range.
+ */
+function initializeMaintenanceFilters() {
+    ["filterVehicle", "filterCategory", "filterDateFrom", "filterDateTo"]
+        .forEach(id => getElement(id)?.addEventListener("change", displayMaintenanceRecords));
+
+    getElement("clearMaintenanceFilters")?.addEventListener("click", () => {
+        ["filterVehicle", "filterCategory", "filterDateFrom", "filterDateTo"]
+            .forEach(id => { if (getElement(id)) getElement(id).value = ""; });
+        displayMaintenanceRecords();
+    });
+
+    populateMaintenanceFilterVehicles();
 }
 
 /**
@@ -820,16 +865,32 @@ function displayMaintenanceRecords() {
     }
 
     tableBody.replaceChildren();
-    emptyMessage.style.display =
-        maintenanceRecords.length === 0 ? "block" : "none";
 
-    const sortedRecords = [...maintenanceRecords].sort(
+    const vehicleFilter = getElement("filterVehicle")?.value || "";
+    const categoryFilter = getElement("filterCategory")?.value || "";
+    const dateFrom = getElement("filterDateFrom")?.value || "";
+    const dateTo = getElement("filterDateTo")?.value || "";
+
+    const filteredRecords = maintenanceRecords.filter(record => {
+        const matchesVehicle = !vehicleFilter || String(record.vehicleID) === vehicleFilter;
+        const matchesCategory = !categoryFilter || (record.category || "Uncategorized") === categoryFilter;
+        const matchesStartDate = !dateFrom || record.date >= dateFrom;
+        const matchesEndDate = !dateTo || record.date <= dateTo;
+        return matchesVehicle && matchesCategory && matchesStartDate && matchesEndDate;
+    });
+
+    const sortedRecords = [...filteredRecords].sort(
         (first, second) => second.date.localeCompare(first.date)
     );
 
     sortedRecords.forEach(record => {
         tableBody.appendChild(createMaintenanceRow(record));
     });
+
+    emptyMessage.textContent = maintenanceRecords.length === 0
+        ? "No maintenance records have been added yet."
+        : "No maintenance records match the selected filters.";
+    emptyMessage.style.display = sortedRecords.length === 0 ? "block" : "none";
 }
 
 /**
