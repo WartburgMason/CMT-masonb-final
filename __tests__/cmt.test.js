@@ -1,150 +1,210 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
 
-describe("Vehicle Management", () => {
+const applicationScript = fs.readFileSync(
+    path.join(__dirname, '..', 'script.js'),
+    'utf8'
+);
+
+function createAppContext() {
+    document.body.innerHTML = `
+        <select id="filterVehicle"><option value="">All vehicles</option></select>
+        <select id="filterCategory">
+            <option value="">All categories</option>
+            <option value="Oil Change">Oil Change</option>
+            <option value="Brakes">Brakes</option>
+            <option value="Tires">Tires</option>
+        </select>
+        <input id="filterDateFrom" type="date">
+        <input id="filterDateTo" type="date">
+        <button id="clearMaintenanceFilters" type="button">Clear Filters</button>
+        <table><tbody id="maintenanceTableBody"></tbody></table>
+        <p id="emptyMaintenance" style="display:none"></p>
+    `;
+
+    localStorage.clear();
+
+    const context = vm.createContext({
+        window,
+        document,
+        localStorage,
+        console
+    });
+
+    vm.runInContext(applicationScript, context, {
+        filename: 'script.js'
+    });
+
+    vm.runInContext(`
+        vehicles = [
+            { id: 101, year: 2020, make: 'Honda', model: 'Civic', mileage: 45000 },
+            { id: 202, year: 2018, make: 'Ford', model: 'Escape', mileage: 62000 }
+        ];
+
+        maintenanceRecords = [
+            {
+                id: 1, vehicleID: 101, vehicleName: '2020 Honda Civic',
+                category: 'Oil Change', description: 'Synthetic oil change',
+                date: '2026-10-01', mileage: 43000, cost: 55
+            },
+            {
+                id: 2, vehicleID: 202, vehicleName: '2018 Ford Escape',
+                category: 'Brakes', description: 'Replace front brake pads',
+                date: '2026-11-15', mileage: 61000, cost: 320
+            },
+            {
+                id: 3, vehicleID: 101, vehicleName: '2020 Honda Civic',
+                category: 'Tires', description: 'Rotate tires',
+                date: '2026-11-15', mileage: 44000, cost: 30
+            },
+            {
+                id: 4, vehicleID: 101, vehicleName: '2020 Honda Civic',
+                category: 'Oil Change', description: 'Oil and filter change',
+                date: '2026-12-01', mileage: 45000, cost: 65
+            }
+        ];
+
+        initializeMaintenanceFilters();
+        displayMaintenanceRecords();
+    `, context);
+
+    return context;
+}
+
+function displayedRecordDescriptions() {
+    return [...document.querySelectorAll('#maintenanceTableBody tr')]
+        .map(row => row.cells[2].textContent);
+}
+
+describe('AutoCare maintenance history filters', () => {
+    let context;
+
     beforeEach(() => {
-        document.body.innerHTML = `
-            <form id="vehicleForm">
-                <input id="vehicleID">
-                <input id="vehicleMake">
-                <input id="vehicleModel">
-                <input id="vehicleYear">
-                <input id="vehicleMileage">
-            </form>
-            <div id="vehicleFormContainer"></div>
-            <div id="vehicleList"></div>
-            <div id="emptyVehicles"></div>
-            <div id="totalVehicles"></div>
-            <div id="vehicleFormTitle"></div>
-            <button id="vehicleSubmitButton"></button>
-            <span id="makeError"></span>
-            <span id="modelError"></span>
-            <span id="yearError"></span>
-            <span id="mileageError"></span>
-        `;
+        context = createAppContext();
     });
 
-    test("should reject a vehicle with no make", () => {
-        // Expected: makeError displays an error.
-        expect(true).toBe(true);
+    test('shows all maintenance records when no filters are selected', () => {
+        expect(displayedRecordDescriptions()).toEqual([
+            'Oil and filter change',
+            'Replace front brake pads',
+            'Rotate tires',
+            'Synthetic oil change'
+        ]);
     });
 
-    test("should reject a vehicle with no model", () => {
-        expect(true).toBe(true);
+    test('filters records by vehicle', () => {
+        document.getElementById('filterVehicle').value = '202';
+        vm.runInContext('displayMaintenanceRecords()', context);
+
+        expect(displayedRecordDescriptions()).toEqual([
+            'Replace front brake pads'
+        ]);
     });
 
-    test("should reject an invalid year", () => {
-        expect(true).toBe(true);
+    test('filters records by maintenance category', () => {
+        document.getElementById('filterCategory').value = 'Oil Change';
+        vm.runInContext('displayMaintenanceRecords()', context);
+
+        expect(displayedRecordDescriptions()).toEqual([
+            'Oil and filter change',
+            'Synthetic oil change'
+        ]);
     });
 
-    test("should reject negative mileage", () => {
-        expect(true).toBe(true);
+    test('filters records from the selected starting date, including that date', () => {
+        document.getElementById('filterDateFrom').value = '2026-11-15';
+        vm.runInContext('displayMaintenanceRecords()', context);
+
+        expect(displayedRecordDescriptions()).toEqual([
+            'Oil and filter change',
+            'Replace front brake pads',
+            'Rotate tires'
+        ]);
     });
 
-    test("should add a valid vehicle", () => {
-        expect(true).toBe(true);
+    test('filters records through the selected ending date, including that date', () => {
+        document.getElementById('filterDateTo').value = '2026-11-15';
+        vm.runInContext('displayMaintenanceRecords()', context);
+
+        expect(displayedRecordDescriptions()).toEqual([
+            'Replace front brake pads',
+            'Rotate tires',
+            'Synthetic oil change'
+        ]);
     });
 
-    test("should edit an existing vehicle", () => {
-        expect(true).toBe(true);
+    test('combines vehicle, category, and date filters', () => {
+        document.getElementById('filterVehicle').value = '101';
+        document.getElementById('filterCategory').value = 'Oil Change';
+        document.getElementById('filterDateFrom').value = '2026-11-01';
+        document.getElementById('filterDateTo').value = '2026-12-01';
+        vm.runInContext('displayMaintenanceRecords()', context);
+
+        expect(displayedRecordDescriptions()).toEqual([
+            'Oil and filter change'
+        ]);
     });
 
-    test("should delete a vehicle", () => {
-        expect(true).toBe(true);
+    test('clears all selected filters and restores every record', () => {
+        document.getElementById('filterVehicle').value = '202';
+        document.getElementById('filterCategory').value = 'Brakes';
+        document.getElementById('filterDateFrom').value = '2026-11-01';
+        document.getElementById('filterDateTo').value = '2026-11-30';
+        vm.runInContext('displayMaintenanceRecords()', context);
+
+        document.getElementById('clearMaintenanceFilters').click();
+
+        expect(document.getElementById('filterVehicle').value).toBe('');
+        expect(document.getElementById('filterCategory').value).toBe('');
+        expect(document.getElementById('filterDateFrom').value).toBe('');
+        expect(document.getElementById('filterDateTo').value).toBe('');
+        expect(displayedRecordDescriptions()).toHaveLength(4);
     });
 
-    test("should update the vehicle count", () => {
-        expect(true).toBe(true);
-    });
-});
+    test('shows the no-match message when filters exclude every record', () => {
+        document.getElementById('filterCategory').value = 'Brakes';
+        document.getElementById('filterDateFrom').value = '2026-12-01';
+        vm.runInContext('displayMaintenanceRecords()', context);
 
-describe("Maintenance Management", () => {
-    test("should require a registered vehicle", () => {
-        expect(true).toBe(true);
-    });
-
-    test("should require a maintenance description", () => {
-        expect(true).toBe(true);
-    });
-
-    test("should reject a future maintenance date", () => {
-        expect(true).toBe(true);
-    });
-
-    test("should reject negative mileage", () => {
-        expect(true).toBe(true);
-    });
-
-    test("should reject mileage greater than vehicle mileage", () => {
-        expect(true).toBe(true);
-    });
-
-    test("should reject negative maintenance cost", () => {
-        expect(true).toBe(true);
-    });
-
-    test("should create a valid maintenance record", () => {
-        expect(true).toBe(true);
-    });
-
-    test("should display newest maintenance records first", () => {
-        expect(true).toBe(true);
-    });
-
-    test("should populate the vehicle dropdown", () => {
-        expect(true).toBe(true);
-    });
-});
-
-describe("Cost Tracker", () => {
-    test("should calculate total maintenance costs", () => {
-        const records = [
-            { cost: 50 },
-            { cost: 75 },
-            { cost: 100 }
-        ];
-
-        const total = records.reduce(
-            (sum, record) => sum + record.cost,
-            0
+        const emptyMessage = document.getElementById('emptyMaintenance');
+        expect(displayedRecordDescriptions()).toHaveLength(0);
+        expect(emptyMessage.style.display).toBe('block');
+        expect(emptyMessage.textContent).toBe(
+            'No maintenance records match the selected filters.'
         );
-
-        expect(total).toBe(225);
     });
 
-    test("should return zero when there are no records", () => {
-        const records = [];
+    test('sorts matching records by date with newest first', () => {
+        document.getElementById('filterVehicle').value = '101';
+        vm.runInContext('displayMaintenanceRecords()', context);
 
-        const total = records.reduce(
-            (sum, record) => sum + record.cost,
-            0
-        );
-
-        expect(total).toBe(0);
+        expect(displayedRecordDescriptions()).toEqual([
+            'Oil and filter change',
+            'Rotate tires',
+            'Synthetic oil change'
+        ]);
     });
 
-    test("should calculate decimal costs correctly", () => {
-        const records = [
-            { cost: 10.25 },
-            { cost: 20.50 },
-            { cost: 5.25 }
-        ];
+    test('populates the vehicle filter and preserves a valid selection', () => {
+        const vehicleFilter = document.getElementById('filterVehicle');
+        vehicleFilter.value = '202';
+        vm.runInContext('populateMaintenanceFilterVehicles()', context);
 
-        const total = Number(
-            records.reduce((sum, record) => sum + record.cost, 0).toFixed(2)
-        );
-
-        expect(total).toBe(36);
+        expect(vehicleFilter.value).toBe('202');
+        expect([...vehicleFilter.options].map(option => option.textContent)).toEqual([
+            'All vehicles',
+            '2020 Honda Civic',
+            '2018 Ford Escape'
+        ]);
     });
 
-    test("should not change the original maintenance records", () => {
-        const records = [
-            { cost: 50 },
-            { cost: 75 }
-        ];
+    test('resets the vehicle filter if the selected vehicle is no longer available', () => {
+        const vehicleFilter = document.getElementById('filterVehicle');
+        vehicleFilter.value = '202';
+        vm.runInContext('vehicles = vehicles.filter(vehicle => vehicle.id !== 202); populateMaintenanceFilterVehicles()', context);
 
-        const originalLength = records.length;
-
-        records.reduce((sum, record) => sum + record.cost, 0);
-
-        expect(records.length).toBe(originalLength);
+        expect(vehicleFilter.value).toBe('');
+        expect([...vehicleFilter.options]).toHaveLength(2);
     });
 });
