@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | Maintenance</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="logo"><h2>Auto<span>Care</span></h2></div>
+        <nav class="navigation">
+            <p class="nav-heading">MENU</p>
+            <a href="index.html" class="nav-link"><span>▦</span> Dashboard</a>
+            <a href="index.html#vehicleList" class="nav-link"><span>🚗</span> My Vehicles</a>
+            <a href="maintenance.html" class="nav-link active"><span>🔧</span> Maintenance</a>
+            <a href="maintenance.html#scheduledFormContainer" class="nav-link"><span>📅</span> Schedule</a>
+            <a href="index.html#expenseSummary" class="nav-link"><span>💰</span> Expenses</a>
+            <a href="index.html#maintenanceTableBody" class="nav-link"><span>📋</span> History</a>
+            <p class="nav-heading">ACCOUNT</p>
+            <a href="#" class="nav-link"><span>⚙</span> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <p>AutoCare</p>
+            <small>Vehicle Management System</small>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header">
+            <div>
+                <h1>Maintenance</h1>
+                <p>Plan upcoming service and keep track of overdue tasks</p>
+            </div>
+            <div class="profile">
+                <div class="profile-icon">JD</div>
+                <div><strong>John Doe</strong></div>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <h2>Maintenance Planner</h2>
+                <p>Schedule service by date or mileage.</p>
+            </div>
+            <button class="primary-button" id="showScheduledForm" type="button">+ Schedule Maintenance</button>
+        </section>
+
+        <section class="stats-grid maintenance-stats">
+            <div class="stat-card">
+                <div class="stat-icon orange">🔧</div>
+                <div><p>Due Soon</p><h2 id="maintenancePageUpcomingCount">0</h2><small>Within 30 days or 1,000 miles</small></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red">⚠</div>
+                <div><p>Overdue</p><h2 id="maintenancePageOverdueCount">0</h2><small>Past date or mileage reached</small></div>
+            </div>
+        </section>
+
+        <section class="maintenance-form-container scheduled-form-panel" id="scheduledFormContainer" hidden>
+            <h3 id="scheduledFormTitle">Schedule Maintenance</h3>
+            <form id="scheduledMaintenanceForm">
+                <input type="hidden" id="scheduledTaskID">
+                <div class="maintenance-form-grid">
+                    <div class="form-group">
+                        <label for="scheduledVehicle">Vehicle</label>
+                        <select id="scheduledVehicle" required><option value="">Select a vehicle</option></select>
+                        <small class="error-message" id="scheduledVehicleError"></small>
+                        <small class="form-hint" id="scheduleMileageHint">Select a vehicle to see its current mileage.</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="scheduledCategory">Category</label>
+                        <select id="scheduledCategory" required>
+                            <option value="">Select a category</option>
+                            <option>Oil Change</option><option>Tires</option><option>Brakes</option>
+                            <option>Engine</option><option>Transmission</option><option>Battery</option>
+                            <option>Inspection</option><option>Other</option>
+                        </select>
+                        <small class="error-message" id="scheduledCategoryError"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="scheduledDescription">Maintenance Task</label>
+                        <input id="scheduledDescription" type="text" placeholder="Example: Rotate tires" required>
+                        <small class="error-message" id="scheduledDescriptionError"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="scheduleType">Schedule Based On</label>
+                        <select id="scheduleType">
+                            <option value="date">Date</option>
+                            <option value="mileage">Mileage</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="scheduleDateGroup">
+                        <label for="scheduledDate">Due Date</label>
+                        <input id="scheduledDate" type="date">
+                        <small class="error-message" id="scheduledDateError"></small>
+                    </div>
+                    <div class="form-group" id="scheduleMileageGroup" hidden>
+                        <label for="scheduledMileage">Due Mileage</label>
+                        <input id="scheduledMileage" type="number" min="0" step="1" placeholder="Example: 75000">
+                        <small class="error-message" id="scheduledMileageError"></small>
+                    </div>
+                </div>
+                <div class="form-buttons">
+                    <button class="primary-button" id="scheduledSubmitButton" type="submit">Save Scheduled Maintenance</button>
+                    <button class="cancel-button" id="cancelScheduledForm" type="button">Cancel</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="content-section">
+            <div class="section-header">
+                <div><h2>Upcoming Maintenance</h2><p>Tasks due within 30 days or 1,000 miles of the current vehicle mileage</p></div>
+            </div>
+            <div class="scheduled-board" id="upcomingMaintenanceBoard"></div>
+            <p class="empty-maintenance" id="emptyUpcomingBoard" hidden>No upcoming maintenance tasks. Schedule a task to see it here.</p>
+        </section>
+
+        <section class="content-section">
+            <div class="section-header">
+                <div><h2>Overdue Maintenance</h2><p>Tasks whose due date has passed or whose mileage threshold has been reached</p></div>
+            </div>
+            <div class="scheduled-board" id="overdueMaintenanceBoard"></div>
+            <p class="empty-maintenance" id="emptyOverdueBoard" hidden>No overdue maintenance tasks.</p>
+        </section>
+
+        <section class="content-section">
+            <div class="section-header">
+                <div><h2>Scheduled for Later</h2><p>Tasks that are not yet within the due-soon window</p></div>
+            </div>
+            <div class="scheduled-board" id="laterMaintenanceBoard"></div>
+            <p class="empty-maintenance" id="emptyLaterBoard" hidden>No later scheduled tasks.</p>
+        </section>
+
+        <footer class="page-footer"><p>© 2026 AutoCare. Car Maintenance Management System.</p></footer>
+    </main>
+</div>
+</body>
+</html>

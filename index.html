@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AutoCare | Car Maintenance</title>
     <link rel="stylesheet" href="style.css">
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
 </head>
 <body>
 
@@ -21,7 +21,7 @@
             <nav class="navigation">
                 <p class="nav-heading">MENU</p>
 
-                <a href="#" class="nav-link active">
+                <a href="index.html" class="nav-link active">
                     <span>▦</span> Dashboard
                 </a>
 
@@ -29,7 +29,7 @@
                     <span>🚗</span> My Vehicles
                 </a>
 
-                <a href="#" class="nav-link">
+                <a href="maintenance.html" class="nav-link">
                     <span>🔧</span> Maintenance
                 </a>
 
@@ -109,7 +109,7 @@
                     <div class="stat-icon red">⚠</div>
                     <div>
                         <p>Overdue Maintenance</p>
-                        <h2>0</h2>
+                        <h2 id="overdueMaintenance">0</h2>
                         <small>Requires attention</small>
                     </div>
                 </div>
@@ -252,7 +252,6 @@
     <option value="Other">Other</option>
 </select>
 <span id="maintenanceCategoryError" class="error"></span>
-                    <span id="maintenanceCategoryError" class="error"></span>
                 </div>
                 <div class="form-group">
                     <label for="maintenanceMileage">Mileage</label>
@@ -345,7 +344,7 @@
                             <p>Services that need attention</p>
                         </div>
 
-                        <a href="#">View All</a>
+                        <a href="maintenance.html">View All</a>
                     </div>
 
                     <div class="maintenance-list">

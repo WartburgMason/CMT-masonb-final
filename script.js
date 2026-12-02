@@ -14,23 +14,48 @@
 // 1. APPLICATION STATE AND DOM HELPERS
 // ============================================================
 
-let vehicles = [{
-    "id": 1796145869849,
-    "make": "Toyota",
-    "model": "Camry",
-    "year": 1999,
-    "mileage": 32413423
+const STORAGE_KEYS = {
+    vehicles: "autocare_vehicles",
+    completedRecords: "autocare_maintenance_records",
+    scheduledTasks: "autocare_scheduled_maintenance"
+};
+
+const DEFAULT_VEHICLES = [{
+    id: 1796145869849,
+    make: "Toyota",
+    model: "Camry",
+    year: 1999,
+    mileage: 32413423
 }];
-let maintenanceRecords = [{
-    "id": 1796145894500,
-    "vehicleID": 1796145869849,
-    "vehicleName": "1999 Toyota Camry",
-    "category": "Oil Change",
-    "description": "Oil Change",
-    "date": "2026-11-17",
-    "mileage": 3938,
-    "cost": 32
+
+const DEFAULT_MAINTENANCE_RECORDS = [{
+    id: 1796145894500,
+    vehicleID: 1796145869849,
+    vehicleName: "1999 Toyota Camry",
+    category: "Oil Change",
+    description: "Oil Change",
+    date: "2026-11-17",
+    mileage: 3938,
+    cost: 32
 }];
+
+function loadStoredArray(key, fallback = []) {
+    try {
+        const stored = localStorage.getItem(key);
+        if (stored !== null) return JSON.parse(stored);
+        localStorage.setItem(key, JSON.stringify(fallback));
+    } catch (error) {
+        console.warn(`Could not load ${key} from localStorage.`, error);
+    }
+    return [...fallback];
+}
+
+let vehicles = loadStoredArray(STORAGE_KEYS.vehicles, DEFAULT_VEHICLES);
+let maintenanceRecords = loadStoredArray(
+    STORAGE_KEYS.completedRecords,
+    DEFAULT_MAINTENANCE_RECORDS
+);
+let scheduledMaintenance = loadStoredArray(STORAGE_KEYS.scheduledTasks, []);
 
 /**
  * Get an element by its ID.
@@ -72,13 +97,16 @@ function formatCurrency(amount) {
  * This is the only DOMContentLoaded listener in the file.
  */
 function initializeApp() {
+    saveApplicationData();
     initializeVehicleEvents();
     initializeMaintenanceEvents();
+    initializeScheduledMaintenanceEvents();
 
     displayVehicles();
     populateVehicleDropdown();
     displayMaintenanceRecords();
     updateCostDisplays();
+    refreshMaintenanceBoards();
 }
 
 /**
@@ -252,6 +280,7 @@ function addVehicle(vehicleData) {
     };
 
     vehicles.push(vehicle);
+    saveApplicationData();
     return vehicle;
 }
 
@@ -266,6 +295,8 @@ function updateVehicle(vehicleID, vehicleData) {
     }
 
     Object.assign(vehicle, vehicleData);
+    saveApplicationData();
+    refreshMaintenanceBoards();
     return true;
 }
 
@@ -306,7 +337,11 @@ function deleteVehicle(vehicleID) {
         return;
     }
 
+    // Remove future tasks that belong to a vehicle that no longer exists.
+    scheduledMaintenance = scheduledMaintenance.filter(task => task.vehicleID !== vehicleID);
+    saveApplicationData();
     updateVehicleDisplays();
+    refreshMaintenanceBoards();
 }
 
 /**
@@ -322,7 +357,9 @@ function updateVehicleDisplays() {
     }
 
     // Retain the custom event in case another part of the application uses it.
+    saveApplicationData();
     document.dispatchEvent(new CustomEvent("vehiclesUpdated"));
+    refreshMaintenanceBoards();
 }
 
 /**
@@ -565,6 +602,8 @@ function handleMaintenanceFormSubmit(event) {
     resetMaintenanceForm();
     displayMaintenanceRecords();
     updateCostDisplays();
+    saveApplicationData();
+    refreshMaintenanceBoards();
 }
 
 /**
@@ -677,6 +716,7 @@ function addMaintenanceRecord({ vehicle, category, description, date, mileage, c
     };
 
     maintenanceRecords.push(record);
+    saveApplicationData();
     return record;
 }
 
@@ -700,6 +740,7 @@ function updateMaintenanceRecord(recordID, { vehicle, category, description, dat
         cost
     });
 
+    saveApplicationData();
     return true;
 }
 
@@ -725,6 +766,7 @@ function deleteMaintenanceRecord(recordID) {
     }
 
     maintenanceRecords.splice(recordIndex, 1);
+    saveApplicationData();
 
     // If this record is currently being edited, close and reset the form.
     const editingRecordID = getElement("maintenanceRecordID")?.value;
@@ -734,6 +776,7 @@ function deleteMaintenanceRecord(recordID) {
 
     displayMaintenanceRecords();
     updateCostDisplays();
+    refreshMaintenanceBoards();
     return true;
 }
 
@@ -984,6 +1027,421 @@ function clearMaintenanceErrors() {
     });
 }
 
+
+
+// ============================================================
+// 7. FUTURE MAINTENANCE SCHEDULING
+// ============================================================
+
+function saveApplicationData() {
+    try {
+        localStorage.setItem(STORAGE_KEYS.vehicles, JSON.stringify(vehicles));
+        localStorage.setItem(STORAGE_KEYS.completedRecords, JSON.stringify(maintenanceRecords));
+        localStorage.setItem(STORAGE_KEYS.scheduledTasks, JSON.stringify(scheduledMaintenance));
+    } catch (error) {
+        console.error("Unable to save AutoCare data.", error);
+    }
+}
+
+function initializeScheduledMaintenanceEvents() {
+    const form = getElement("scheduledMaintenanceForm");
+    const typeSelect = getElement("scheduleType");
+    const cancelButton = getElement("cancelScheduledForm");
+    const addButton = getElement("showScheduledForm");
+
+    form?.addEventListener("submit", handleScheduledMaintenanceSubmit);
+    typeSelect?.addEventListener("change", toggleScheduleFields);
+    cancelButton?.addEventListener("click", resetScheduledMaintenanceForm);
+    addButton?.addEventListener("click", showScheduledMaintenanceForm);
+
+    getElement("scheduledVehicle")?.addEventListener("change", refreshScheduleMileageHint);
+    toggleScheduleFields();
+    populateScheduledVehicleDropdown();
+}
+
+function showScheduledMaintenanceForm() {
+    resetScheduledMaintenanceForm(false);
+    populateScheduledVehicleDropdown();
+    const container = getElement("scheduledFormContainer");
+    if (container) {
+        container.hidden = false;
+        container.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    }
+}
+
+function resetScheduledMaintenanceForm(hide = true) {
+    getElement("scheduledMaintenanceForm")?.reset();
+    const idField = getElement("scheduledTaskID");
+    if (idField) idField.value = "";
+    const title = getElement("scheduledFormTitle");
+    if (title) title.textContent = "Schedule Maintenance";
+    const submit = getElement("scheduledSubmitButton");
+    if (submit) submit.textContent = "Save Scheduled Maintenance";
+    clearScheduledErrors();
+    toggleScheduleFields();
+    if (hide) {
+        const container = getElement("scheduledFormContainer");
+        if (container) container.hidden = true;
+    }
+}
+
+function toggleScheduleFields() {
+    const type = getElement("scheduleType")?.value || "date";
+    const dateGroup = getElement("scheduleDateGroup");
+    const mileageGroup = getElement("scheduleMileageGroup");
+    if (dateGroup) dateGroup.hidden = type !== "date";
+    if (mileageGroup) mileageGroup.hidden = type !== "mileage";
+}
+
+function populateScheduledVehicleDropdown() {
+    const select = getElement("scheduledVehicle");
+    if (!select) return;
+
+    const previous = select.value;
+    select.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Select a vehicle";
+    select.appendChild(placeholder);
+
+    vehicles.forEach(vehicle => {
+        const option = document.createElement("option");
+        option.value = String(vehicle.id);
+        option.textContent = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
+        select.appendChild(option);
+    });
+
+    if (vehicles.some(vehicle => String(vehicle.id) === previous)) {
+        select.value = previous;
+    }
+    refreshScheduleMileageHint();
+}
+
+function refreshScheduleMileageHint() {
+    const vehicleID = Number(getElement("scheduledVehicle")?.value);
+    const vehicle = vehicles.find(item => item.id === vehicleID);
+    const hint = getElement("scheduleMileageHint");
+    if (hint) {
+        hint.textContent = vehicle
+            ? `Current recorded mileage: ${Number(vehicle.mileage).toLocaleString()} miles`
+            : "Select a vehicle to see its current mileage.";
+    }
+}
+
+function handleScheduledMaintenanceSubmit(event) {
+    event.preventDefault();
+    clearScheduledErrors();
+
+    const id = getElement("scheduledTaskID")?.value || "";
+    const vehicleID = Number(getElement("scheduledVehicle")?.value);
+    const vehicle = vehicles.find(item => item.id === vehicleID);
+    const category = getElement("scheduledCategory")?.value || "";
+    const description = getElement("scheduledDescription")?.value.trim() || "";
+    const scheduleType = getElement("scheduleType")?.value || "date";
+    const dueDate = getElement("scheduledDate")?.value || "";
+    const dueMileageValue = getElement("scheduledMileage")?.value || "";
+    const dueMileage = Number(dueMileageValue);
+
+    let valid = true;
+    if (!vehicle) {
+        showScheduledError("scheduledVehicleError", "Select a registered vehicle.");
+        valid = false;
+    }
+    if (!category) {
+        showScheduledError("scheduledCategoryError", "Select a maintenance category.");
+        valid = false;
+    }
+    if (!description) {
+        showScheduledError("scheduledDescriptionError", "Enter a task description.");
+        valid = false;
+    }
+
+    if (scheduleType === "date") {
+        if (!dueDate) {
+            showScheduledError("scheduledDateError", "Choose a due date.");
+            valid = false;
+        } else if (dueDate < getTodayDate()) {
+            showScheduledError("scheduledDateError", "Choose today or a future date. Past-due tasks belong in the overdue board.");
+            valid = false;
+        }
+    } else {
+        if (!dueMileageValue || !Number.isInteger(dueMileage) || dueMileage < 0) {
+            showScheduledError("scheduledMileageError", "Enter a valid whole-number mileage.");
+            valid = false;
+        } else if (vehicle && dueMileage <= Number(vehicle.mileage)) {
+            showScheduledError("scheduledMileageError", "Due mileage must be greater than the vehicle's current mileage.");
+            valid = false;
+        }
+    }
+
+    if (!valid) return;
+
+    const taskData = {
+        vehicleID: vehicle.id,
+        vehicleName: `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
+        category,
+        description,
+        scheduleType,
+        dueDate: scheduleType === "date" ? dueDate : "",
+        dueMileage: scheduleType === "mileage" ? dueMileage : null,
+        createdAt: new Date().toISOString()
+    };
+
+    if (id) {
+        const existing = scheduledMaintenance.find(task => task.id === Number(id));
+        if (existing) Object.assign(existing, taskData);
+    } else {
+        scheduledMaintenance.push({ id: Date.now(), ...taskData });
+    }
+
+    saveApplicationData();
+    resetScheduledMaintenanceForm();
+    refreshMaintenanceBoards();
+}
+
+function showScheduledError(id, message) {
+    const node = getElement(id);
+    if (node) node.textContent = message;
+}
+
+function clearScheduledErrors() {
+    [
+        "scheduledVehicleError",
+        "scheduledCategoryError",
+        "scheduledDescriptionError",
+        "scheduledDateError",
+        "scheduledMileageError"
+    ].forEach(id => {
+        const node = getElement(id);
+        if (node) node.textContent = "";
+    });
+    [
+        "scheduledVehicle",
+        "scheduledCategory",
+        "scheduledDescription",
+        "scheduledDate",
+        "scheduledMileage"
+    ].forEach(id => getElement(id)?.classList.remove("invalid"));
+}
+
+function editScheduledMaintenance(taskID) {
+    const task = scheduledMaintenance.find(item => item.id === taskID);
+    if (!task) return;
+
+    populateScheduledVehicleDropdown();
+    getElement("scheduledTaskID").value = task.id;
+    getElement("scheduledVehicle").value = String(task.vehicleID);
+    getElement("scheduledCategory").value = task.category;
+    getElement("scheduledDescription").value = task.description;
+    getElement("scheduleType").value = task.scheduleType;
+    getElement("scheduledDate").value = task.dueDate || "";
+    getElement("scheduledMileage").value = task.dueMileage ?? "";
+    toggleScheduleFields();
+
+    const title = getElement("scheduledFormTitle");
+    if (title) title.textContent = "Edit Scheduled Maintenance";
+    const submit = getElement("scheduledSubmitButton");
+    if (submit) submit.textContent = "Save Changes";
+    const container = getElement("scheduledFormContainer");
+    if (container) {
+        container.hidden = false;
+        container.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    }
+}
+
+function deleteScheduledMaintenance(taskID) {
+    const task = scheduledMaintenance.find(item => item.id === taskID);
+    if (!task) return;
+
+    if (!window.confirm(`Delete scheduled task "${task.description}"?`)) return;
+
+    scheduledMaintenance = scheduledMaintenance.filter(item => item.id !== taskID);
+    if (Number(getElement("scheduledTaskID")?.value) === taskID) {
+        resetScheduledMaintenanceForm();
+    }
+    saveApplicationData();
+    refreshMaintenanceBoards();
+}
+
+function markScheduledMaintenanceComplete(taskID) {
+    const task = scheduledMaintenance.find(item => item.id === taskID);
+    if (!task) return;
+
+    const vehicle = vehicles.find(item => item.id === task.vehicleID);
+    if (!vehicle) return;
+
+    const completedMileage = task.scheduleType === "mileage"
+        ? Number(task.dueMileage)
+        : Number(vehicle.mileage);
+
+    maintenanceRecords.push({
+        id: Date.now(),
+        vehicleID: vehicle.id,
+        vehicleName: `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
+        category: task.category,
+        description: task.description,
+        date: getTodayDate(),
+        mileage: completedMileage,
+        cost: 0
+    });
+
+    scheduledMaintenance = scheduledMaintenance.filter(item => item.id !== taskID);
+    saveApplicationData();
+    displayMaintenanceRecords();
+    updateCostDisplays();
+    refreshMaintenanceBoards();
+}
+
+function getMaintenanceTaskStatus(task, today = getTodayDate()) {
+    const vehicle = vehicles.find(item => item.id === task.vehicleID);
+    if (!vehicle) return "overdue";
+
+    if (task.scheduleType === "date") {
+        if (task.dueDate < today) return "overdue";
+        const cutoff = new Date(`${today}T00:00:00`);
+        cutoff.setDate(cutoff.getDate() + 30);
+        const cutoffDate = [
+            cutoff.getFullYear(),
+            String(cutoff.getMonth() + 1).padStart(2, "0"),
+            String(cutoff.getDate()).padStart(2, "0")
+        ].join("-");
+        return task.dueDate <= cutoffDate ? "upcoming" : "later";
+    }
+
+    const currentMileage = Number(vehicle.mileage);
+    const dueMileage = Number(task.dueMileage);
+    if (dueMileage <= currentMileage) return "overdue";
+    return dueMileage - currentMileage <= 1000 ? "upcoming" : "later";
+}
+
+function refreshMaintenanceBoards() {
+    const upcoming = scheduledMaintenance.filter(task => getMaintenanceTaskStatus(task) === "upcoming");
+    const overdue = scheduledMaintenance.filter(task => getMaintenanceTaskStatus(task) === "overdue");
+
+    const later = scheduledMaintenance.filter(task => getMaintenanceTaskStatus(task) === "later");
+    renderScheduledBoard("upcomingMaintenanceBoard", "emptyUpcomingBoard", upcoming, "upcoming");
+    renderScheduledBoard("overdueMaintenanceBoard", "emptyOverdueBoard", overdue, "overdue");
+    renderScheduledBoard("laterMaintenanceBoard", "emptyLaterBoard", later, "later");
+
+    const pageUpcoming = getElement("maintenancePageUpcomingCount");
+    const pageOverdue = getElement("maintenancePageOverdueCount");
+    if (pageUpcoming) pageUpcoming.textContent = upcoming.length;
+    if (pageOverdue) pageOverdue.textContent = overdue.length;
+
+    const upcomingCounter = getElement("upcomingMaintenance");
+    const overdueCounter = getElement("overdueMaintenance");
+    if (upcomingCounter) upcomingCounter.textContent = upcoming.length;
+    if (overdueCounter) overdueCounter.textContent = overdue.length;
+
+    const preview = getElement("dashboardUpcomingPreview");
+    if (preview) {
+        preview.replaceChildren();
+        if (upcoming.length === 0) {
+            const message = document.createElement("p");
+            message.className = "empty-maintenance-message";
+            message.textContent = "No maintenance due soon.";
+            preview.appendChild(message);
+        } else {
+            upcoming.slice(0, 3).forEach(task => {
+                const item = document.createElement("div");
+                item.className = "maintenance-item";
+                const icon = document.createElement("div");
+                icon.className = "maintenance-icon";
+                icon.textContent = "🔧";
+                const info = document.createElement("div");
+                info.className = "maintenance-info";
+                const heading = document.createElement("h4");
+                heading.textContent = task.description;
+                const description = document.createElement("p");
+                description.textContent = task.vehicleName;
+                const due = document.createElement("small");
+                due.textContent = task.scheduleType === "date"
+                    ? `Due ${new Date(`${task.dueDate}T00:00:00`).toLocaleDateString()}`
+                    : `Due at ${Number(task.dueMileage).toLocaleString()} miles`;
+                info.append(heading, description, due);
+                item.append(icon, info);
+                preview.appendChild(item);
+            });
+        }
+    }
+}
+
+function renderScheduledBoard(boardID, emptyID, tasks, status) {
+    const board = getElement(boardID);
+    const empty = getElement(emptyID);
+    if (!board || !empty) return;
+
+    board.replaceChildren();
+    empty.hidden = tasks.length > 0;
+
+    tasks.sort((a, b) => {
+        if (a.scheduleType === "date" && b.scheduleType === "date") return a.dueDate.localeCompare(b.dueDate);
+        if (a.scheduleType === "mileage" && b.scheduleType === "mileage") return a.dueMileage - b.dueMileage;
+        return a.scheduleType.localeCompare(b.scheduleType);
+    }).forEach(task => board.appendChild(createScheduledTaskCard(task, status)));
+}
+
+function createScheduledTaskCard(task, status) {
+    const card = document.createElement("article");
+    card.className = "scheduled-task-card";
+
+    const details = document.createElement("div");
+    details.className = "scheduled-task-details";
+
+    const title = document.createElement("h3");
+    title.textContent = task.description;
+
+    const meta = document.createElement("p");
+    meta.textContent = `${task.vehicleName} • ${task.category}`;
+
+    const due = document.createElement("small");
+    due.textContent = task.scheduleType === "date"
+        ? `Due ${new Date(`${task.dueDate}T00:00:00`).toLocaleDateString()}`
+        : `Due at ${Number(task.dueMileage).toLocaleString()} miles`;
+
+    const label = document.createElement("span");
+    label.className = `status ${status === "overdue" ? "overdue-label" : status === "upcoming" ? "upcoming-label" : "scheduled-label"}`;
+    label.textContent = status === "overdue" ? "Overdue" : status === "upcoming" ? "Due soon" : "Scheduled";
+
+    details.append(title, meta, due);
+    const actions = document.createElement("div");
+    actions.className = "scheduled-task-actions";
+
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "edit-maintenance-record";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => editScheduledMaintenance(task.id));
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "delete-maintenance-record";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => deleteScheduledMaintenance(task.id));
+
+    const complete = document.createElement("button");
+    complete.type = "button";
+    complete.className = "complete-maintenance-task";
+    complete.textContent = "Mark complete";
+    complete.addEventListener("click", () => markScheduledMaintenanceComplete(task.id));
+
+    actions.append(edit, remove, complete);
+    card.append(details, label, actions);
+    return card;
+}
+
+// Refresh both pages when shared localStorage data changes in another tab.
+window.addEventListener("storage", event => {
+    if (!Object.values(STORAGE_KEYS).includes(event.key)) return;
+    vehicles = loadStoredArray(STORAGE_KEYS.vehicles, []);
+    maintenanceRecords = loadStoredArray(STORAGE_KEYS.completedRecords, []);
+    scheduledMaintenance = loadStoredArray(STORAGE_KEYS.scheduledTasks, []);
+    displayVehicles();
+    populateVehicleDropdown();
+    displayMaintenanceRecords();
+    updateCostDisplays();
+    refreshMaintenanceBoards();
+});
 
 // ============================================================
 // START THE APPLICATION
