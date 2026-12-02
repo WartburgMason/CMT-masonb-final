@@ -925,8 +925,8 @@ tbody tr:last-child td {
 
 .edit-maintenance-record:hover {
     border-color: #2679c7;
-    background-color: #2679c7;/*
- *
+    background-color: #2679c7;
+}
 
 /* Future maintenance planner */
 .scheduled-form-panel {
