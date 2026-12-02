@@ -302,6 +302,33 @@
             </div>
         </div>
 
+        <div class="maintenance-filters" aria-label="Filter maintenance records">
+            <div class="filter-field">
+                <label for="filterVehicle">Vehicle</label>
+                <select id="filterVehicle">
+                    <option value="">All vehicles</option>
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="filterCategory">Category</label>
+                <select id="filterCategory">
+                    <option value="">All categories</option>
+                    <option>Oil Change</option><option>Tires</option><option>Brakes</option>
+                    <option>Engine</option><option>Transmission</option><option>Battery</option>
+                    <option>Inspection</option><option>Other</option>
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="filterDateFrom">From date</label>
+                <input type="date" id="filterDateFrom">
+            </div>
+            <div class="filter-field">
+                <label for="filterDateTo">To date</label>
+                <input type="date" id="filterDateTo">
+            </div>
+            <button type="button" class="cancel-button" id="clearMaintenanceFilters">Clear Filters</button>
+        </div>
+
         <div class="table-container">
 
             <table>
@@ -323,7 +350,7 @@
             </table>
 
             <p class="empty-maintenance" id="emptyMaintenance">
-                No maintenance records have been added yet.
+                No maintenance records match the selected filters.
             </p>
 
         </div>
