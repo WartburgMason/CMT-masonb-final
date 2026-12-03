@@ -339,6 +339,7 @@ function deleteVehicle(vehicleID) {
     }
 
     // Remove future tasks that belong to a vehicle that no longer exists.
+    maintenanceRecords = maintenanceRecords.filter(record => record.vehicleID !== vehicleID);
     scheduledMaintenance = scheduledMaintenance.filter(task => task.vehicleID !== vehicleID);
     saveApplicationData();
     updateVehicleDisplays();
