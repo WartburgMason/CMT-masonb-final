@@ -1070,3 +1070,54 @@ tbody tr:last-child td {
         grid-template-columns: 1fr;
     }
 }
+
+/* Account registration and sign-in */
+.account-page { min-height: 100vh; background: #f4f7fb; }
+.account-shell { width: min(1000px, calc(100% - 36px)); margin: 0 auto; padding: 48px 0; }
+.account-brand { display: inline-block; color: #172b4d; font-size: 30px; font-weight: 800; text-decoration: none; }
+.account-brand span { color: #2878d0; }
+.account-intro { color: #64748b; margin: 8px 0 28px; }
+.account-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
+.account-panel { background: #fff; border: 1px solid #e3eaf2; border-radius: 14px; padding: 28px; box-shadow: 0 8px 28px rgba(25, 50, 80, .06); }
+.account-panel h1, .account-panel h2 { margin: 0 0 8px; color: #172b4d; }
+.account-panel > p { color: #64748b; margin: 0 0 22px; }
+.account-panel .form-group { margin-bottom: 16px; }
+.account-panel .form-group input { width: 100%; box-sizing: border-box; }
+.account-submit { width: 100%; margin-top: 8px; }
+.auth-message { min-height: 20px; margin: 8px 0; color: #b42318; font-size: 13px; }
+.auth-message.success-message { color: #16803c; }
+.back-to-app { display: inline-block; margin-top: 24px; color: #2878d0; text-decoration: none; }
+.account-link { color: #2878d0; font-weight: 600; text-decoration: none; }
+.profile-user { display: flex; flex-direction: column; gap: 2px; }
+.profile-user small { color: #64748b; font-size: 12px; }
+.account-logout { border: 1px solid #d5deea; border-radius: 7px; background: #fff; padding: 7px 10px; color: #334155; cursor: pointer; margin-left: 12px; }
+.account-logout:hover { background: #f1f5f9; }
+@media (max-width: 700px) { .account-panels { grid-template-columns: 1fr; } .account-shell { padding: 28px 0; } .account-panel { padding: 22px; } }
+
+
+/* Guest-mode messaging and account-page entry */
+.guest-option {
+    margin: 0 auto 24px;
+    padding: 20px;
+    max-width: 760px;
+    text-align: center;
+    background: #eef6ff;
+    border: 1px solid #cfe3f8;
+    border-radius: 10px;
+}
+.guest-option h2 { margin-bottom: 8px; }
+.guest-option p { margin-bottom: 14px; }
+.guest-option .guest-button { display: inline-block; margin-bottom: 10px; }
+.guest-option small { display: block; color: #63738a; }
+.guest-mode-notice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 20px;
+    background: #fff1d9;
+    color: #67440b;
+    font-size: 13px;
+}
+.guest-mode-notice a { font-weight: 700; text-decoration: underline; }
