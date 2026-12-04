@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: autocare
+    runtime: node
+    plan: free
+    buildCommand: cd backend && npm install
+    startCommand: cd backend && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: autocare-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        value: http://127.0.0.1:5500,http://localhost:5500
+      - key: PG_POOL_MAX
+        value: "5"
+
+databases:
+  - name: autocare-db
+    databaseName: autocare
+    user: autocare_user
+    plan: basic-256mb
