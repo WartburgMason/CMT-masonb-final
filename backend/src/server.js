@@ -11,6 +11,15 @@ const allowedOrigins = (process.env.FRONTEND_ORIGIN || '')
   .split(',')
   .map(origin => origin.trim())
   .filter(Boolean);
+
+// CORS is only needed for local development.
+// Render serves the frontend and backend from the same origin.
+if (process.env.NODE_ENV !== 'production') {
+  app.use(cors({
+    origin: allowedOrigins,
+    credentials: true
+  }));
+}
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 
