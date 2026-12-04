@@ -44,3 +44,4 @@ After deployment, check `/api/health`, create an account, and add a vehicle. Ful
 ## Important deployment note
 
 The app sends the current account's data as a complete snapshot after each change. This is suitable for the small datasets expected in this project. PostgreSQL is authoritative; browser storage is only used for a one-time import of legacy browser data into an empty account.
+
