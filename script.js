@@ -76,7 +76,7 @@ function showGuestModeNotice() {
     const notice = document.createElement("div");
     notice.id = "guestModeNotice";
     notice.className = "guest-mode-notice";
-    notice.innerHTML = '<span><strong>Guest Mode:</strong> Your data is saved only in this browser and is not sent to an account or database.</span><a href="account.html">Create an account / Sign in</a>';
+    notice.innerHTML = '<span><strong>Guest Mode:</strong> Your data is saved only in this browser and can\'t be accessed from other devices.</span><a href="account.html">Create an account / Sign in</a>';
     document.body.prepend(notice);
 }
 
