@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | Account</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="api.js" defer></script>
+    <script src="auth.js" defer></script>
+</head>
+<body class="account-page">
+    <main class="account-shell">
+        <a class="account-brand" href="index.html">Auto<span>Care</span></a>
+        <p class="account-intro">Create an account to get started, or sign in to continue.</p>
+        <div class="account-panels">
+            <section class="account-panel">
+                <h1>Create your account</h1>
+                <p>Set up your AutoCare profile.</p>
+                <form id="registerForm" novalidate>
+                    <div class="form-group"><label for="registerName">Full name</label><input id="registerName" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required></div>
+                    <div class="form-group"><label for="registerUsername">Username</label><input id="registerUsername" name="username" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" required><small class="form-hint">3–24 characters; letters, numbers, and underscores only.</small></div>
+                    <div class="form-group"><label for="registerPassword">Password</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><small class="form-hint">At least 8 characters, including a letter and a number.</small></div>
+                    <p class="auth-message" id="registerMessage" role="status" aria-live="polite"></p>
+                    <button class="primary-button account-submit" type="submit">Create Account</button>
+                </form>
+            </section>
+            <section class="account-panel">
+                <h2>Welcome back</h2>
+                <p>Sign in to your existing account.</p>
+                <form id="loginForm" novalidate>
+                    <div class="form-group"><label for="loginUsername">Username</label><input id="loginUsername" name="username" type="text" autocomplete="username" required></div>
+                    <div class="form-group"><label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required></div>
+                    <p class="auth-message" id="loginMessage" role="status" aria-live="polite"></p>
+                    <button class="primary-button account-submit" type="submit">Sign In</button>
+                </form>
+            </section>
+        </div>
+        <a class="back-to-app" href="index.html">← Back to AutoCare</a>
+    </main>
+</body>
+</html>
