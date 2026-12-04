@@ -45,3 +45,14 @@ After deployment, check `/api/health`, create an account, and add a vehicle. Ful
 
 The app sends the current account's data as a complete snapshot after each change. This is suitable for the small datasets expected in this project. PostgreSQL is authoritative; browser storage is only used for a one-time import of legacy browser data into an empty account.
 
+
+## Guest mode
+
+AutoCare can be used without creating an account. From the account page, select **Continue as Guest**. Guest mode supports the same vehicle, completed-maintenance, and scheduled-maintenance workflows as an account.
+
+- Guest data is stored in this browser's `localStorage` under separate `autocare_guest_*` keys.
+- Guest mode does not call the authentication or data API and never sends guest changes to PostgreSQL.
+- Guest data is local to the browser and device. Clearing browser site data removes it.
+- Signing in or creating an account exits guest mode. Guest data is kept separate and is not automatically imported into the account.
+
+The deployed frontend files are in `frontend/`; root-level copies are kept in sync for local workflows.
