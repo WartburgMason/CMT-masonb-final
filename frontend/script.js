@@ -49,13 +49,36 @@ function loadStoredArray(key, fallback = []) {
     return [...fallback];
 }
 
+// Guest data uses separate browser-only keys and is never sent to the API.
+const GUEST_STORAGE_KEYS = {
+    vehicles: "autocare_guest_vehicles",
+    completedRecords: "autocare_guest_maintenance_records",
+    scheduledTasks: "autocare_guest_scheduled_maintenance"
+};
+
 const hadLocalData = Object.values(STORAGE_KEYS).some(key => localStorage.getItem(key) !== null);
+let isGuestMode = false;
 let vehicles = loadStoredArray(STORAGE_KEYS.vehicles, DEFAULT_VEHICLES);
 let maintenanceRecords = loadStoredArray(
     STORAGE_KEYS.completedRecords,
     DEFAULT_MAINTENANCE_RECORDS
 );
 let scheduledMaintenance = loadStoredArray(STORAGE_KEYS.scheduledTasks, []);
+
+function loadGuestData() {
+    vehicles = loadStoredArray(GUEST_STORAGE_KEYS.vehicles, []);
+    maintenanceRecords = loadStoredArray(GUEST_STORAGE_KEYS.completedRecords, []);
+    scheduledMaintenance = loadStoredArray(GUEST_STORAGE_KEYS.scheduledTasks, []);
+}
+
+function showGuestModeNotice() {
+    if (getElement("guestModeNotice")) return;
+    const notice = document.createElement("div");
+    notice.id = "guestModeNotice";
+    notice.className = "guest-mode-notice";
+    notice.innerHTML = '<span><strong>Guest Mode:</strong> Your data is saved only in this browser and is not sent to an account or database.</span><a href="account.html">Create an account / Sign in</a>';
+    document.body.prepend(notice);
+}
 
 /**
  * Get an element by its ID.
@@ -97,24 +120,47 @@ function formatCurrency(amount) {
  * This is the only DOMContentLoaded listener in the file.
  */
 async function initializeApp() {
-    try {
-        const account = await window.apiRequest("/auth/me");
-        if (!account.authenticated) throw new Error("Please sign in.");
-        let remote = await window.apiRequest("/data");
-        const remoteIsEmpty = !remote.vehicles.length && !remote.maintenanceRecords.length && !remote.scheduledMaintenance.length;
-        if (remoteIsEmpty && hadLocalData) {
-            await window.apiRequest("/data/snapshot", { method: "PUT", body: JSON.stringify({ vehicles, maintenanceRecords, scheduledMaintenance }) });
-            Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
-            remote = await window.apiRequest("/data");
-        }
-        vehicles = remote.vehicles;
-        maintenanceRecords = remote.maintenanceRecords;
-        scheduledMaintenance = remote.scheduledMaintenance;
-    } catch (error) {
-        if (error.status === 401 || error.message === "Please sign in.") { window.location.href = "account.html"; return; }
-        alert(`Unable to load your AutoCare data: ${error.message}`);
-        return;
+    const guestRequested = new URLSearchParams(window.location.search).get("guest") === "1";
+    if (guestRequested) {
+        sessionStorage.setItem("autocare_guest_mode", "true");
     }
+    isGuestMode = sessionStorage.getItem("autocare_guest_mode") === "true";
+
+    if (isGuestMode) {
+        // Guest mode intentionally skips every authentication/data API request.
+        loadGuestData();
+        showGuestModeNotice();
+    } else {
+        try {
+            const account = await window.apiRequest("/auth/me");
+            if (!account.authenticated) {
+                window.location.href = "account.html";
+                return;
+            }
+
+            let remote = await window.apiRequest("/data");
+            const remoteIsEmpty = !remote.vehicles.length && !remote.maintenanceRecords.length && !remote.scheduledMaintenance.length;
+            if (remoteIsEmpty && hadLocalData) {
+                await window.apiRequest("/data/snapshot", {
+                    method: "PUT",
+                    body: JSON.stringify({ vehicles, maintenanceRecords, scheduledMaintenance })
+                });
+                Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
+                remote = await window.apiRequest("/data");
+            }
+            vehicles = remote.vehicles;
+            maintenanceRecords = remote.maintenanceRecords;
+            scheduledMaintenance = remote.scheduledMaintenance;
+        } catch (error) {
+            if (error.status === 401 || error.message === "Please sign in.") {
+                window.location.href = "account.html";
+                return;
+            }
+            alert(`Unable to load your AutoCare data: ${error.message}`);
+            return;
+        }
+    }
+
     initializeVehicleEvents();
     initializeMaintenanceEvents();
     initializeScheduledMaintenanceEvents();
@@ -1116,9 +1162,19 @@ function clearMaintenanceErrors() {
 
 let saveQueue = Promise.resolve();
 function saveApplicationData() {
-    const snapshot = JSON.stringify({ vehicles, maintenanceRecords, scheduledMaintenance });
+    const snapshot = { vehicles, maintenanceRecords, scheduledMaintenance };
+
+    if (isGuestMode) {
+        // This branch writes only to browser storage; it never calls the backend.
+        localStorage.setItem(GUEST_STORAGE_KEYS.vehicles, JSON.stringify(snapshot.vehicles));
+        localStorage.setItem(GUEST_STORAGE_KEYS.completedRecords, JSON.stringify(snapshot.maintenanceRecords));
+        localStorage.setItem(GUEST_STORAGE_KEYS.scheduledTasks, JSON.stringify(snapshot.scheduledMaintenance));
+        return Promise.resolve();
+    }
+
     saveQueue = saveQueue.then(() => window.apiRequest("/data/snapshot", {
-        method: "PUT", body: snapshot
+        method: "PUT",
+        body: JSON.stringify(snapshot)
     })).catch(error => {
         console.error("Unable to save AutoCare data to the server.", error);
         let notice = getElement("apiSaveError");

@@ -45,6 +45,7 @@ function setupAccountForms() {
         };
         try {
             await authRequest('/register', { method: 'POST', body: JSON.stringify(data) });
+            sessionStorage.removeItem('autocare_guest_mode');
             window.location.href = 'index.html';
         } catch (error) { showMessage('registerMessage', error.message); }
     });
@@ -58,6 +59,7 @@ function setupAccountForms() {
         };
         try {
             await authRequest('/login', { method: 'POST', body: JSON.stringify(data) });
+            sessionStorage.removeItem('autocare_guest_mode');
             window.location.href = 'index.html';
         } catch (error) { showMessage('loginMessage', error.message); }
     });
