@@ -9,11 +9,18 @@ function initials(name) {
 async function updateAccountHeader() {
     const profile = document.querySelector('.profile');
     if (!profile) return;
+
+    // Do not call the authentication API while using guest mode.
+    if (sessionStorage.getItem('autocare_app_mode') !== 'account') {
+        profile.innerHTML = '<div class="profile-icon">G</div><div class="profile-user"><strong>Guest</strong><small>Browser-only mode</small></div><a class="account-link" href="account.html">Sign in</a>';
+        return;
+    }
+
     try {
         const result = await authRequest('/me', { method: 'GET', headers: {} });
         profile.innerHTML = `<div class="profile-icon">${initials(result.user.name)}</div><div class="profile-user"><strong>${escapeHTML(result.user.name)}</strong><small>@${escapeHTML(result.user.username)}</small></div><button class="account-logout" type="button" id="logoutButton">Log out</button>`;
         document.getElementById('logoutButton')?.addEventListener('click', async () => {
-            try { await authRequest('/logout', { method: 'POST', body: '{}' }); window.location.href = 'account.html'; }
+            try { await authRequest('/logout', { method: 'POST', body: '{}' }); sessionStorage.setItem('autocare_app_mode', 'guest'); sessionStorage.setItem('autocare_guest_mode', 'true'); window.location.href = 'index.html'; }
             catch (error) { alert(error.message); }
         });
         const welcome = document.querySelector('.welcome-section h2');
@@ -45,6 +52,7 @@ function setupAccountForms() {
         };
         try {
             await authRequest('/register', { method: 'POST', body: JSON.stringify(data) });
+            sessionStorage.setItem('autocare_app_mode', 'account');
             sessionStorage.removeItem('autocare_guest_mode');
             window.location.href = 'index.html';
         } catch (error) { showMessage('registerMessage', error.message); }
@@ -59,6 +67,7 @@ function setupAccountForms() {
         };
         try {
             await authRequest('/login', { method: 'POST', body: JSON.stringify(data) });
+            sessionStorage.setItem('autocare_app_mode', 'account');
             sessionStorage.removeItem('autocare_guest_mode');
             window.location.href = 'index.html';
         } catch (error) { showMessage('loginMessage', error.message); }

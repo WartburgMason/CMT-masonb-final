@@ -2,16 +2,18 @@
 
 ## Requirements
 
-- Node.js and npm
-- The project dependencies listed in `package.json`
+- Node.js 18 or newer
+- npm
 
 ## Install dependencies
 
-Open a terminal in the folder containing `package.json` and run:
+Open a terminal in the project root (the folder containing this `package.json`) and run:
 
 ```bash
 npm install
 ```
+
+The project includes both `jest` and `jest-environment-jsdom` as development dependencies. Jest is configured to use the jsdom environment because the frontend tests use browser APIs such as `document`, `window`, and `localStorage`. The configuration is in `package.json` under `jest.testEnvironment`.
 
 ## Run the tests
 
@@ -25,19 +27,27 @@ To run Jest in watch mode while editing:
 npm run test:watch
 ```
 
-## Maintenance filter coverage
+## Test file
 
-`__tests__/maintenanceFilters.test.js` verifies:
+The current test suite is `__tests__/cmt.test.js`. It loads the application's actual `script.js` in a jsdom environment and tests maintenance-history filtering, including:
 
-- All records display when filters are blank.
-- Filtering by vehicle.
-- Filtering by maintenance category.
+- Displaying all records when filters are blank.
+- Filtering by vehicle and maintenance category.
 - Inclusive start-date and end-date filtering.
 - Combining vehicle, category, and date filters.
 - Clearing all filters.
-- The no-matching-records message.
-- Newest-first date sorting.
-- Vehicle filter option population and selection preservation.
-- Resetting a selected vehicle filter when that vehicle is removed.
+- Showing the no-matching-records message.
+- Sorting records newest first.
+- Populating the vehicle filter and preserving or resetting its selection.
 
-The tests load the application's actual `script.js` in a jsdom environment and use sample vehicle and maintenance data. They do not modify the browser's real AutoCare localStorage data.
+The tests use sample data and clear the jsdom localStorage before each test setup. They do not modify your real browser's AutoCare data or the PostgreSQL database.
+
+## If Jest still reports that jsdom is missing
+
+Run this from the project root:
+
+```bash
+npm install --save-dev jest@^29.7.0 jest-environment-jsdom@^29.7.0
+```
+
+Then run `npm test` again.

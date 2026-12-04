@@ -121,10 +121,15 @@ function formatCurrency(amount) {
  */
 async function initializeApp() {
     const guestRequested = new URLSearchParams(window.location.search).get("guest") === "1";
-    if (guestRequested) {
+
+    // The dashboard defaults to guest mode. Only a successful login or
+    // registration explicitly switches the current browser tab to account mode.
+    if (guestRequested || sessionStorage.getItem("autocare_app_mode") !== "account") {
+        sessionStorage.setItem("autocare_app_mode", "guest");
         sessionStorage.setItem("autocare_guest_mode", "true");
     }
-    isGuestMode = sessionStorage.getItem("autocare_guest_mode") === "true";
+
+    isGuestMode = sessionStorage.getItem("autocare_app_mode") !== "account";
 
     if (isGuestMode) {
         // Guest mode intentionally skips every authentication/data API request.
