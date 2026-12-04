@@ -1,0 +1,1095 @@
+
+/* General Styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f4f6fa;
+    color: #263247;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Main Layout */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 245px;
+    background-color: #17263d;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 20px;
+    flex-shrink: 0;
+}
+
+.logo {
+    margin-bottom: 45px;
+    padding-left: 10px;
+}
+
+.logo h2 {
+    font-size: 27px;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: #38a3ff;
+}
+
+.nav-heading {
+    color: #8d9aaf;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin: 25px 10px 12px;
+}
+
+.nav-link {
+    display: block;
+    padding: 13px 12px;
+    margin-bottom: 6px;
+    border-radius: 7px;
+    color: #c2ccdc;
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+.nav-link span {
+    display: inline-block;
+    width: 28px;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background-color: #263d5d;
+    color: white;
+}
+
+.nav-link.active {
+    border-left: 3px solid #38a3ff;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 20px 10px 0;
+    border-top: 1px solid #34445c;
+}
+
+.sidebar-footer p {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.sidebar-footer small {
+    color: #8d9aaf;
+    font-size: 11px;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px 40px;
+}
+
+/* Header */
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.top-header h1 {
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+.top-header p,
+.welcome-section p {
+    color: #8792a3;
+    font-size: 14px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: #dcecff;
+    color: #2679c7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+}
+
+.profile strong,
+.profile small {
+    display: block;
+}
+
+.profile strong {
+    font-size: 13px;
+}
+
+.profile small {
+    color: #8792a3;
+    margin-top: 4px;
+    font-size: 11px;
+}
+
+/* Welcome Section */
+.welcome-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.welcome-section h2 {
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+
+.welcome-date {
+    background-color: white;
+    border: 1px solid #e2e7ef;
+    padding: 11px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    color: #66758a;
+}
+
+/* Statistics */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    background-color: white;
+    border-radius: 10px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 8px rgba(20, 40, 70, 0.04);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.blue {
+    background-color: #e4f1ff;
+}
+
+.orange {
+    background-color: #fff0dc;
+}
+
+.red {
+    background-color: #ffe6e6;
+}
+
+.green {
+    background-color: #e1f7e9;
+}
+
+.stat-card p {
+    color: #8290a3;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.stat-card h2 {
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+.stat-card small {
+    color: #a1aaba;
+    font-size: 11px;
+}
+
+/* Sections */
+.content-section {
+    margin-bottom: 35px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 15px;
+}
+
+.section-header h2 {
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+.section-header p {
+    font-size: 12px;
+    color: #8b96a6;
+}
+
+.section-header > a {
+    font-size: 12px;
+    font-weight: bold;
+    color: #3289d8;
+}
+
+/* Buttons */
+.primary-button {
+    background-color: #267fca;
+    color: white;
+    padding: 11px 17px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.secondary-button {
+    display: block;
+    text-align: center;
+    padding: 10px;
+    border: 1px solid #dce5ef;
+    border-radius: 6px;
+    color: #3289d8;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 18px;
+}
+
+/* Vehicle Cards */
+.vehicle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.vehicle-card {
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    box-shadow: 0 2px 8px rgba(20, 40, 70, 0.04);
+}
+
+.vehicle-image {
+    width: 125px;
+    min-height: 210px;
+    background-color: #eaf2fb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    flex-shrink: 0;
+}
+
+.vehicle-details {
+    flex: 1;
+    padding: 20px;
+    min-width: 0;
+}
+
+.vehicle-status {
+    display: inline-block;
+    background-color: #e4f7eb;
+    color: #29975a;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.vehicle-details h3 {
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.vehicle-details > p {
+    font-size: 11px;
+    color: #929dad;
+}
+
+.vehicle-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.vehicle-info small,
+.vehicle-info strong {
+    display: block;
+}
+
+.vehicle-info small {
+    color: #929dad;
+    font-size: 10px;
+    margin-bottom: 5px;
+}
+
+.vehicle-info strong {
+    font-size: 11px;
+}
+
+/* Dashboard Columns */
+.dashboard-columns {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.content-panel {
+    background-color: white;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(20, 40, 70, 0.04);
+    min-width: 0;
+}
+
+/* Maintenance List */
+.maintenance-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.maintenance-item:last-child {
+    border-bottom: none;
+}
+
+.maintenance-icon {
+    width: 40px;
+    height: 40px;
+    background-color: #edf4fc;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.maintenance-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.maintenance-info h4 {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.maintenance-info p {
+    font-size: 11px;
+    color: #8591a2;
+    margin-bottom: 5px;
+}
+
+.maintenance-info small {
+    font-size: 10px;
+    color: #a0aaba;
+}
+
+/* Status Labels */
+.status {
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.overdue-label {
+    background-color: #ffe8e8;
+    color: #d74d4d;
+}
+
+.upcoming-label {
+    background-color: #fff2dc;
+    color: #c78b2e;
+}
+
+.completed-label {
+    background-color: #e2f7eb;
+    color: #28955a;
+}
+
+/* Expenses */
+.expense-summary {
+    padding: 20px 0;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.expense-summary p {
+    color: #8995a6;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.expense-summary h2 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.expense-description {
+    color: #a1aaba;
+    font-size: 11px;
+}
+
+.expense-breakdown {
+    padding-top: 12px;
+}
+
+.expense-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    font-size: 12px;
+}
+
+.expense-row span {
+    color: #8792a3;
+}
+
+.expense-row strong {
+    color: #34435a;
+}
+
+/* Maintenance History Table */
+.history-panel {
+    margin-bottom: 30px;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+thead {
+    background-color: #f7f9fc;
+}
+
+th {
+    color: #8995a6;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 14px 12px;
+}
+
+td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 12px;
+    color: #526176;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Footer */
+.page-footer {
+    text-align: center;
+    padding: 20px;
+    color: #9ba5b3;
+    font-size: 11px;
+}
+
+/* Responsive Design */
+@media (max-width: 1100px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .vehicle-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 750px) {
+    .sidebar {
+        width: 75px;
+        padding: 25px 10px;
+    }
+
+    .logo {
+        padding: 0;
+        text-align: center;
+    }
+
+    .logo h2 {
+        font-size: 15px;
+    }
+
+    .nav-heading,
+    .nav-link {
+        font-size: 0;
+        text-align: center;
+    }
+
+    .nav-link span {
+        font-size: 19px;
+        width: auto;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content {
+        padding: 25px 18px;
+    }
+
+    .welcome-section {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .top-header h1 {
+        font-size: 22px;
+    }
+
+    .profile {
+        gap: 7px;
+    }
+
+    .profile strong {
+        font-size: 11px;
+    }
+
+    .profile small {
+        font-size: 9px;
+    }
+}
+
+@media (max-width: 500px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .vehicle-card {
+        flex-direction: column;
+    }
+
+    .vehicle-image {
+        width: 100%;
+        min-height: 110px;
+    }
+
+    .section-header {
+        align-items: flex-start;
+    }
+
+    .content-panel {
+        padding: 17px;
+    }
+
+    .maintenance-item {
+        flex-wrap: wrap;
+    }
+
+    .status {
+        margin-left: 52px;
+    }
+}
+
+/* Vehicle Form */
+.vehicle-form-container {
+    display: none;
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(20, 40, 70, 0.05);
+}
+
+.vehicle-form-container h3 {
+    font-size: 17px;
+    margin-bottom: 22px;
+}
+
+.vehicle-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-size: 12px;
+    font-weight: bold;
+    color: #526176;
+}
+
+.form-group input {
+    padding: 12px;
+    border: 1px solid #dce5ef;
+    border-radius: 6px;
+    font-size: 13px;
+    outline: none;
+    width: 100%;
+}
+
+.form-group input:focus {
+    border-color: #3289d8;
+    box-shadow: 0 0 0 2px rgba(50, 137, 216, 0.1);
+}
+
+.form-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.primary-button,
+.cancel-button {
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 12px 18px;
+    border-radius: 6px;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.primary-button:hover {
+    background-color: #1f6fad;
+    box-shadow: 0 4px 10px rgba(38, 127, 202, 0.2);
+}
+
+.cancel-button {
+    background-color: #edf0f5;
+    color: #526176;
+}
+
+.cancel-button:hover {
+    background-color: #dde4ed;
+}
+
+/* Vehicle Cards */
+.vehicle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.vehicle-card {
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    box-shadow: 0 2px 8px rgba(20, 40, 70, 0.05);
+}
+
+.vehicle-image {
+    width: 125px;
+    min-height: 210px;
+    background-color: #eaf2fb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    flex-shrink: 0;
+}
+
+.vehicle-details {
+    flex: 1;
+    min-width: 0;
+    padding: 20px;
+}
+
+.vehicle-status {
+    display: inline-block;
+    background-color: #e4f7eb;
+    color: #29975a;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.vehicle-details h3 {
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.vehicle-details p {
+    font-size: 11px;
+    color: #929dad;
+}
+
+.vehicle-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.vehicle-info small,
+.vehicle-info strong {
+    display: block;
+}
+
+.vehicle-info small {
+    color: #929dad;
+    font-size: 10px;
+    margin-bottom: 5px;
+}
+
+.vehicle-info strong {
+    font-size: 11px;
+}
+
+.vehicle-card-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.vehicle-card-actions button {
+    flex: 1;
+    padding: 9px 5px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.delete-vehicle {
+    border: 1px solid #f0caca;
+    background-color: #fff0f0;
+    color: #d74d4d;
+}
+
+.empty-vehicles {
+    display: none;
+    text-align: center;
+    color: #929dad;
+    background-color: white;
+    padding: 35px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+/* Responsive Vehicle Layout */
+@media (max-width: 1100px) {
+    .vehicle-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .vehicle-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .vehicle-card {
+        flex-direction: column;
+    }
+
+    .vehicle-image {
+        width: 100%;
+        min-height: 110px;
+    }
+
+    .vehicle-info {
+        flex-wrap: wrap;
+    }
+}
+
+/* Maintenance Form */
+.maintenance-form-container {
+    display: none;
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(20, 40, 70, 0.05);
+}
+
+.maintenance-form-container h3 {
+    font-size: 17px;
+    margin-bottom: 22px;
+}
+
+.maintenance-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.form-group select {
+    padding: 12px;
+    border: 1px solid #dce5ef;
+    border-radius: 6px;
+    font-size: 13px;
+    background-color: white;
+    outline: none;
+    width: 100%;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #3289d8;
+    box-shadow: 0 0 0 2px rgba(50, 137, 216, 0.1);
+}
+
+.form-group input.invalid,
+.form-group select.invalid {
+    border: 1px solid #d64545;
+    background-color: #fff8f8;
+}
+
+.empty-maintenance {
+    display: none;
+    text-align: center;
+    padding: 25px 10px;
+    color: #929dad;
+    font-size: 13px;
+}
+
+/* Maintenance Table */
+#maintenanceTableBody tr:hover {
+    background-color: #f8faff;
+}
+
+.maintenance-record-actions {
+    text-align: center;
+}
+
+.edit-maintenance-record {
+    border: 1px solid #b9d8f5;
+    background-color: #edf6ff;
+    color: #2679c7;
+    padding: 7px 11px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.edit-maintenance-record:hover {
+    border-color: #2679c7;
+    background-color: #2679c7;
+}
+
+/* Future maintenance planner */
+.scheduled-form-panel {
+    display: block;
+    margin-bottom: 28px;
+}
+.scheduled-form-panel[hidden],
+.form-group[hidden] {
+    display: none !important;
+}
+.scheduled-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+}
+.scheduled-task-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: #fff;
+    border: 1px solid #e7edf4;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(20, 40, 70, 0.04);
+}
+.scheduled-task-details h3 {
+    font-size: 15px;
+    margin-bottom: 7px;
+    color: #263247;
+}
+.scheduled-task-details p {
+    font-size: 12px;
+    color: #66758a;
+    margin-bottom: 7px;
+}
+.scheduled-task-details small,
+.form-hint {
+    color: #8995a6;
+    font-size: 11px;
+}
+.scheduled-task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+}
+.scheduled-task-actions button {
+    border: 1px solid #dce5ef;
+    border-radius: 6px;
+    padding: 8px 10px;
+    background: #f7f9fc;
+    color: #526176;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: bold;
+}
+.scheduled-task-actions .complete-maintenance-task {
+    border-color: #bde4ca;
+    background: #eaf8ef;
+    color: #25834b;
+}
+.scheduled-task-actions .delete-maintenance-record {
+    border: 1px solid #f0caca;
+    background: #fff0f0;
+    color: #d74d4d;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.scheduled-label {
+    background: #edf0f5;
+    color: #65748a;
+}
+.empty-maintenance-message {
+    color: #929dad;
+    font-size: 13px;
+    padding: 12px 0;
+}
+.error-message {
+    color: #d64545;
+    font-size: 11px;
+    min-height: 13px;
+}
+.maintenance-stats {
+    margin-bottom: 28px;
+}
+@media (max-width: 600px) {
+    .scheduled-board {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Maintenance history filters */
+.maintenance-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(140px, 1fr)) auto;
+    gap: 14px;
+    align-items: end;
+    padding: 18px;
+    margin: 18px 0;
+    background: #f7f9fc;
+    border: 1px solid #e5ebf3;
+    border-radius: 9px;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.filter-field label {
+    color: #526176;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.filter-field select,
+.filter-field input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 11px;
+    border: 1px solid #dce5ef;
+    border-radius: 6px;
+    background: #fff;
+    color: #263247;
+    font-size: 13px;
+}
+
+@media (max-width: 1000px) {
+    .maintenance-filters {
+        grid-template-columns: repeat(2, minmax(140px, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .maintenance-filters {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Account registration and sign-in */
+.account-page { min-height: 100vh; background: #f4f7fb; }
+.account-shell { width: min(1000px, calc(100% - 36px)); margin: 0 auto; padding: 48px 0; }
+.account-brand { display: inline-block; color: #172b4d; font-size: 30px; font-weight: 800; text-decoration: none; }
+.account-brand span { color: #2878d0; }
+.account-intro { color: #64748b; margin: 8px 0 28px; }
+.account-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
+.account-panel { background: #fff; border: 1px solid #e3eaf2; border-radius: 14px; padding: 28px; box-shadow: 0 8px 28px rgba(25, 50, 80, .06); }
+.account-panel h1, .account-panel h2 { margin: 0 0 8px; color: #172b4d; }
+.account-panel > p { color: #64748b; margin: 0 0 22px; }
+.account-panel .form-group { margin-bottom: 16px; }
+.account-panel .form-group input { width: 100%; box-sizing: border-box; }
+.account-submit { width: 100%; margin-top: 8px; }
+.auth-message { min-height: 20px; margin: 8px 0; color: #b42318; font-size: 13px; }
+.auth-message.success-message { color: #16803c; }
+.back-to-app { display: inline-block; margin-top: 24px; color: #2878d0; text-decoration: none; }
+.account-link { color: #2878d0; font-weight: 600; text-decoration: none; }
+.profile-user { display: flex; flex-direction: column; gap: 2px; }
+.profile-user small { color: #64748b; font-size: 12px; }
+.account-logout { border: 1px solid #d5deea; border-radius: 7px; background: #fff; padding: 7px 10px; color: #334155; cursor: pointer; margin-left: 12px; }
+.account-logout:hover { background: #f1f5f9; }
+@media (max-width: 700px) { .account-panels { grid-template-columns: 1fr; } .account-shell { padding: 28px 0; } .account-panel { padding: 22px; } }

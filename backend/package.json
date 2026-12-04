@@ -1,0 +1,23 @@
+{
+  "name": "autocare-postgres-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PostgreSQL and Express backend for AutoCare",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "bcryptjs": "^2.4.3",
+    "express-session": "^1.18.1",
+    "pg": "^8.13.1",
+    "connect-pg-simple": "^10.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
