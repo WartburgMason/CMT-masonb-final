@@ -43,13 +43,13 @@ function loadStoredArray(key, fallback = []) {
     try {
         const stored = localStorage.getItem(key);
         if (stored !== null) return JSON.parse(stored);
-        localStorage.setItem(key, JSON.stringify(fallback));
     } catch (error) {
         console.warn(`Could not load ${key} from localStorage.`, error);
     }
     return [...fallback];
 }
 
+const hadLocalData = Object.values(STORAGE_KEYS).some(key => localStorage.getItem(key) !== null);
 let vehicles = loadStoredArray(STORAGE_KEYS.vehicles, DEFAULT_VEHICLES);
 let maintenanceRecords = loadStoredArray(
     STORAGE_KEYS.completedRecords,
@@ -96,8 +96,25 @@ function formatCurrency(amount) {
  * Set up the application after the HTML has loaded.
  * This is the only DOMContentLoaded listener in the file.
  */
-function initializeApp() {
-    saveApplicationData();
+async function initializeApp() {
+    try {
+        const account = await window.apiRequest("/auth/me");
+        if (!account.authenticated) throw new Error("Please sign in.");
+        let remote = await window.apiRequest("/data");
+        const remoteIsEmpty = !remote.vehicles.length && !remote.maintenanceRecords.length && !remote.scheduledMaintenance.length;
+        if (remoteIsEmpty && hadLocalData) {
+            await window.apiRequest("/data/snapshot", { method: "PUT", body: JSON.stringify({ vehicles, maintenanceRecords, scheduledMaintenance }) });
+            Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
+            remote = await window.apiRequest("/data");
+        }
+        vehicles = remote.vehicles;
+        maintenanceRecords = remote.maintenanceRecords;
+        scheduledMaintenance = remote.scheduledMaintenance;
+    } catch (error) {
+        if (error.status === 401 || error.message === "Please sign in.") { window.location.href = "account.html"; return; }
+        alert(`Unable to load your AutoCare data: ${error.message}`);
+        return;
+    }
     initializeVehicleEvents();
     initializeMaintenanceEvents();
     initializeScheduledMaintenanceEvents();
@@ -338,13 +355,13 @@ function deleteVehicle(vehicleID) {
         return;
     }
 
-    // Remove future tasks that belong to a vehicle that no longer exists.
-    maintenanceRecords = maintenanceRecords.filter(record => record.vehicleID !== vehicleID);
+    // Remove all dependent records before saving the new account snapshot.
     scheduledMaintenance = scheduledMaintenance.filter(task => task.vehicleID !== vehicleID);
-    displayMaintenanceRecords();
-    updateCostDisplays();
+    maintenanceRecords = maintenanceRecords.filter(record => record.vehicleID !== vehicleID);
     saveApplicationData();
     updateVehicleDisplays();
+    displayMaintenanceRecords();
+    updateCostDisplays();
     refreshMaintenanceBoards();
 }
 
@@ -1097,14 +1114,23 @@ function clearMaintenanceErrors() {
 // 7. FUTURE MAINTENANCE SCHEDULING
 // ============================================================
 
+let saveQueue = Promise.resolve();
 function saveApplicationData() {
-    try {
-        localStorage.setItem(STORAGE_KEYS.vehicles, JSON.stringify(vehicles));
-        localStorage.setItem(STORAGE_KEYS.completedRecords, JSON.stringify(maintenanceRecords));
-        localStorage.setItem(STORAGE_KEYS.scheduledTasks, JSON.stringify(scheduledMaintenance));
-    } catch (error) {
-        console.error("Unable to save AutoCare data.", error);
-    }
+    const snapshot = JSON.stringify({ vehicles, maintenanceRecords, scheduledMaintenance });
+    saveQueue = saveQueue.then(() => window.apiRequest("/data/snapshot", {
+        method: "PUT", body: snapshot
+    })).catch(error => {
+        console.error("Unable to save AutoCare data to the server.", error);
+        let notice = getElement("apiSaveError");
+        if (!notice) {
+            notice = document.createElement("div");
+            notice.id = "apiSaveError";
+            notice.style.cssText = "position:fixed;bottom:16px;left:16px;right:16px;z-index:9999;padding:12px 16px;background:#8b1e1e;color:#fff;border-radius:8px;";
+            document.body.appendChild(notice);
+        }
+        notice.textContent = `Changes could not be saved: ${error.message}. Check your connection and sign in again.`;
+    });
+    return saveQueue;
 }
 
 function initializeScheduledMaintenanceEvents() {
@@ -1494,21 +1520,8 @@ function createScheduledTaskCard(task, status) {
     return card;
 }
 
-// Refresh both pages when shared localStorage data changes in another tab.
-window.addEventListener("storage", event => {
-    if (!Object.values(STORAGE_KEYS).includes(event.key)) return;
-    vehicles = loadStoredArray(STORAGE_KEYS.vehicles, []);
-    maintenanceRecords = loadStoredArray(STORAGE_KEYS.completedRecords, []);
-    scheduledMaintenance = loadStoredArray(STORAGE_KEYS.scheduledTasks, []);
-    displayVehicles();
-    populateVehicleDropdown();
-    displayMaintenanceRecords();
-    updateCostDisplays();
-    refreshMaintenanceBoards();
-});
-
 // ============================================================
 // START THE APPLICATION
 // ============================================================
 
-document.addEventListener("DOMContentLoaded", initializeApp);
+document.addEventListener("DOMContentLoaded", () => { initializeApp(); });
