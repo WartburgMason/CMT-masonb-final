@@ -1093,3 +1093,31 @@ tbody tr:last-child td {
 .account-logout { border: 1px solid #d5deea; border-radius: 7px; background: #fff; padding: 7px 10px; color: #334155; cursor: pointer; margin-left: 12px; }
 .account-logout:hover { background: #f1f5f9; }
 @media (max-width: 700px) { .account-panels { grid-template-columns: 1fr; } .account-shell { padding: 28px 0; } .account-panel { padding: 22px; } }
+
+
+/* Guest-mode messaging and account-page entry */
+.guest-option {
+    margin: 0 auto 24px;
+    padding: 20px;
+    max-width: 760px;
+    text-align: center;
+    background: #eef6ff;
+    border: 1px solid #cfe3f8;
+    border-radius: 10px;
+}
+.guest-option h2 { margin-bottom: 8px; }
+.guest-option p { margin-bottom: 14px; }
+.guest-option .guest-button { display: inline-block; margin-bottom: 10px; }
+.guest-option small { display: block; color: #63738a; }
+.guest-mode-notice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 20px;
+    background: #fff1d9;
+    color: #67440b;
+    font-size: 13px;
+}
+.guest-mode-notice a { font-weight: 700; text-decoration: underline; }
