@@ -12,7 +12,7 @@ AutoCare is a full-stack car maintenance tracker built with HTML, CSS, JavaScrip
 - Store each user's data in PostgreSQL, isolated by account.
 
 ## Local setup
-
+Note: A deployed version is available at https://cmt-masonb-final.onrender.com/
 1. Install Node.js 18+ and PostgreSQL.
 2. Create a PostgreSQL database named `autocare`.
 3. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` and a strong `SESSION_SECRET`.
@@ -26,9 +26,7 @@ AutoCare is a full-stack car maintenance tracker built with HTML, CSS, JavaScrip
 
 5. Open `http://localhost:3000`. Alternatively, use VS Code Live Server on port 5500; the API will connect to `http://localhost:3000`.
 
-## Render deployment
 
-The root `render.yaml` is a Render Blueprint for a Node web service and managed PostgreSQL database. Push the repository to GitHub, create a new Blueprint in Render, connect the repository, and apply it. Render provisions PostgreSQL, injects `DATABASE_URL`, generates `SESSION_SECRET`, and serves both the frontend and API from the web service URL.
 
 After deployment, check `/api/health`, create an account, and add a vehicle. Full setup, environment variables, endpoints, and troubleshooting are in [`backend/README.md`](backend/README.md).
 
